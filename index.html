@@ -90,6 +90,7 @@ button.rq{cursor:pointer}button.rq:active{transform:scale(.97)}
 .dp{border-radius:12px;padding:6px 0;text-align:center;font-size:13px;font-weight:700;line-height:1.1;border:1px solid transparent}
 .dp span{display:block;font-size:9px;font-weight:600;opacity:.75;margin-top:2px;text-transform:uppercase}
 .dp.P{background:#d1fae5;color:#047857}.dp.A{background:#ffe4e6;color:#be123c;border-color:#fecdd3}.dp.POD{background:#fef3c7;color:#b45309}.dp.H{background:#eef0f7;color:#8b8fa8}
+button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transform:scale(.94)}
 .tgr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #f0f1fa}
 .tn{width:22px;text-align:right;font-size:11px;color:#8b8fa8;flex:none}
 .tnm{font-size:13px;font-weight:600;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsb{font-size:10.5px;color:#8b8fa8}
@@ -683,6 +684,11 @@ const ring=(p,c)=>{const r=28,L=2*Math.PI*r;return `<svg viewBox="0 0 72 72" wid
 let stuMon='all';
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* Automatic holidays: every Sunday and the 1st and 3rd Saturday of each month. hol:false saved on a date by the admin (Remove holiday) turns it back into a working day. */
+/* Holidays from the college academic calendar (the red-dot dates). Add new dates here as YYYY-MM-DD. */
+const CALHOL=new Set(['2026-09-04','2026-09-14','2026-09-19','2026-10-02','2026-10-03','2026-10-17','2026-10-19','2026-10-20','2026-11-06','2026-11-07','2026-11-08','2026-11-09','2026-11-10','2026-11-11','2026-11-21','2026-12-03','2026-12-05','2026-12-19','2026-12-25']);
+const autoHol=d=>{const t=new Date(d+'T00:00:00'),w=t.getDay(),n=Math.ceil(t.getDate()/7);return CALHOL.has(d)||w===0||(w===6&&(n===1||n===3))};
+const isHol=(x,d)=>x?(x.hol===true||(x.hol!==false&&autoHol(d))):autoHol(d);
 const wkd=dt=>new Date(dt+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'});
 function tgCalc(docs,en,g,mon){
  let p=0,a=0,d=0;
@@ -692,12 +698,12 @@ function tgCalc(docs,en,g,mon){
 function setStuMon(m){stuMon=m;renderHome()}
 function heroHtml(me){
  const M=MYST&&MYST!=='loading'&&!MYST.err?MYST:null;
- const mine=M?M.docs.filter(x=>!x.g||x.g.includes(me.g)):[];
+ const mine=M?M.docs.filter(x=>!x.hol&&(!x.g||x.g.includes(me.g))):[];
  const all=M?tgCalc(M.docs,me.en,me.g,'all'):{p:0,a:0,d:0,t:0,pct:null};
  const months=[...new Set(mine.map(x=>x.date.slice(0,7)))].sort(),mon=months.includes(stuMon)?stuMon:'all';
  const cm=M?tgCalc(M.docs,me.en,me.g,mon):all;
- const td=mine.find(x=>x.date===todayStr()),ts=td&&!td.hol?((td.rec||{})[me.en]||'P'):null;
- const tst=!M?'<span class="bd0">…</span>':!td?'<span class="bd0">Not marked yet</span>':td.hol?'<span class="bd0">Holiday</span>':ts==='P'?'<span class="bd1">✅ Present</span>':ts==='A'?'<span class="bd2">❌ Absent</span>':'<span class="bd3">🟡 POD</span>';
+ const td=(M?M.docs:[]).find(x=>x.date===todayStr()&&(x.hol||!x.g||x.g.includes(me.g))),ts=td&&!td.hol?((td.rec||{})[me.en]||'P'):null;
+ const tst=!M?'<span class="bd0">…</span>':!td?(autoHol(todayStr())?'<span class="bd0">Holiday</span>':'<span class="bd0">Not marked yet</span>'):td.hol?'<span class="bd0">Holiday</span>':ts==='P'?'<span class="bd1">✅ Present</span>':ts==='A'?'<span class="bd2">❌ Absent</span>':'<span class="bd3">🟡 POD</span>';
  const absT=ts==='A'?reqBtn(me,td.date,TG):'';
  let rg=ring(all.pct==null?0:all.pct,(all.pct||0)>=75?'#6ee7b7':'#fda4af');if(all.pct==null)rg=rg.replace('>0%<','>–<');
  const days=mine.filter(x=>mon==='all'||x.date.startsWith(mon)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -706,7 +712,7 @@ function heroHtml(me){
   :!mine.length?'<p class="mut">No TG attendance has been marked for your group yet.</p>'
   :`<div class="dcs" style="padding:0 0 10px">${['all',...months].map(m=>`<button onclick="setStuMon('${m}')" class="dc ${m===mon?'on':''}">${m==='all'?'All':MN[+m.slice(5)-1]}</button>`).join('')}</div>
    <div class="dpg">${days.map(x=>{const st=x.hol?'H':(x.rec||{})[me.en]||'P';return `<div class="dp ${st}" title="${x.date}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></div>`}).join('')}</div>
-   <div class="mut" style="display:flex;gap:12px;margin-bottom:4px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span><span>● Holiday</span></div>
+   <div class="mut" style="display:flex;gap:12px;margin-bottom:4px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span></div>
    ${absL.length?`<details class="rc"><summary>Absent days (${absL.length}) ›</summary>${absL.map(x=>`<div class="rr"><span>${x.date} • ${wkd(x.date)}</span>${reqBtn(me,x.date,TG)}</div>`).join('')}</details>`:''}`;
  return `<div class="cd"><div class="hero"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="lb">MY TG ATTENDANCE</div><div class="nm">${esc(me.name.toLowerCase())}</div><div class="sub">${esc(me.en)} • Roll ${me.sno} • Group ${me.g}</div><button onclick="stuSwitch()" class="sw">Switch roll no.</button></div>${rg}</div>
  <div class="hs"><div><b>${all.p}</b>Present</div><div><b>${all.a}</b>Absent</div><div><b>${all.d}</b>POD</div></div>
@@ -811,7 +817,7 @@ async function loadMyStats(force){
  if(!CONFIGURED||!myEn)return;const k=cls+myEn;if(!force&&stKey===k)return;stKey=k;MYST='loading';renderHome();
  try{
   const t=await getDocs(tgC());
-  MYST={docs:shNorm(t.docs.map(d=>d.data().date?d.data():{...d.data(),date:d.id}).filter(x=>x.hol||x.rec).map(x=>({date:x.date,rec:x.rec||{},g:x.g,hol:!!x.hol,man:!!x.man}))).sort((a,b)=>b.date.localeCompare(a.date))};
+  MYST={docs:shNorm(t.docs.map(d=>d.data().date?d.data():{...d.data(),date:d.id}).filter(x=>x.hol||x.rec).map(x=>({date:x.date,rec:x.rec||{},g:x.g,hol:isHol(x,x.date),man:!!x.man}))).sort((a,b)=>b.date.localeCompare(a.date))};
  }catch(e){MYST={err:e.code||e.message}}
  renderHome();
 }
@@ -916,9 +922,7 @@ async function decideReq(id,ok){
  try{
   if(ok){
    const en=r.en;
-   if(r.lec===TG){const ref=tgRef(r.date),s=await getDoc(ref),x=s.exists()?s.data():null,si=isDef()?TGSHEET.dates.indexOf(r.date):-1;
-    if(si>=0&&!(x&&x.man)){const rec=shRec(si,x&&x.rec);delete rec[en];const g=x&&x.g?[...new Set([...x.g,2])].sort():x&&x.rec?null:[2];await setDoc(ref,{date:r.date,cls,rec,man:1,updatedAt:Date.now(),...(g?{g}:{})},{merge:true})}
-    else if(x&&x.rec){const rec={...x.rec};delete rec[en];await updateDoc(ref,{rec,updatedAt:Date.now()})}}
+   if(r.lec===TG)await tgSetOne(r.date,en,'P');
    else{
     const ref=attRef(r.date+'_'+r.lec),s=await getDoc(ref);
     if(!s.exists())await setDoc(ref,{v:2,date:r.date,lec:r.lec,cls,ov:{[en]:'P'},updatedAt:Date.now()});
@@ -939,6 +943,7 @@ let TGALL=null,tgMon='all',tgGrp=0,tgQ='',tgSort='roll',tgStu=null;
 /* ---- The Sep-Nov sheet is the source of truth for the sheet students (AIML Set-B Group 2): on every read the app
    uses the sheet for those students, counts them only on the sheet's dates between 7 Sep and 30 Nov, and ignores
    whatever the database holds for them in that period. Nothing is written to the database for this. ---- */
+const dShort=d=>+d.slice(8)+' '+MN[+d.slice(5,7)-1],tgDoc=d=>(TGALL||[]).find(x=>x.date===d);
 const SH0='2026-09-07',SH1='2026-11-30';
 const shEn=en=>en.startsWith('0537AL25')&&!!TGSHEET.rows[en.slice(8)];
 function shRec(i,old){const rec={};Object.entries(old||{}).forEach(([en,st])=>{if(!shEn(en))rec[en]=st});Object.keys(TGSHEET.rows).forEach(k=>{if(TGSHEET.rows[k][i]==='A')rec['0537AL25'+k]='A'});return rec}
@@ -952,7 +957,7 @@ function shNorm(docs){
  TGSHEET.dates.forEach((d,i)=>{if(!seen.has(d))out.push({date:d,rec:shRec(i,{}),g:[2]})});
  return out;
 }
-function tgTake(d,dt){const x=d.exists()?d.data():null;tgHol=!!(x&&x.hol);[tgRec,tgExists]=shDay(dt,(x&&x.rec)||{},!!(x&&x.rec&&!x.hol),!!(x&&(x.man||x.hol)))}
+function tgTake(d,dt){const x=d.exists()?d.data():null;tgHol=isHol(x,dt);[tgRec,tgExists]=shDay(dt,(x&&x.rec)||{},!!(x&&x.rec&&!tgHol),!!(x&&x.man)||tgHol)}
 async function toggleHol(){
  if(!admin||!CONFIGURED)return toast('Please log in as admin first');
  const dt=$('dt').value;if(!dt)return toast('Choose a date');
@@ -963,24 +968,43 @@ async function toggleHol(){
  catch(e){toast('Failed: '+(e.code||e.message))}
 }
 function shDay(dt,rec,ex,man){if(!isDef()||man)return[rec,ex];const i=TGSHEET.dates.indexOf(dt);return i<0?[rec,ex]:[shRec(i,rec),true]}
+/* Set one student's TG status on one date. On a sheet date that the admin has not saved yet, the sheet's values are written first so nothing else changes. */
+async function tgSetOne(date,en,val){
+ const ref=tgRef(date),s=await getDoc(ref),x=s.exists()?s.data():null,si=isDef()?TGSHEET.dates.indexOf(date):-1,sheet=si>=0&&!(x&&x.man);
+ if(!x&&!sheet)return;
+ const rec=sheet?shRec(si,x&&x.rec):{...(x.rec||{})};
+ if(val==='P')delete rec[en];else rec[en]=val;
+ const up={rec,updatedAt:Date.now()};
+ if(sheet){up.man=1;if(x&&x.g&&!x.g.includes(2))up.g=[...x.g,2].sort();else if(!(x&&x.rec))up.g=[2]}
+ if(x)await updateDoc(ref,up);else await setDoc(ref,{date,cls,...up});
+}
+let stuBusy=false;
+async function stuTgl(date){
+ const s=S.find(x=>x.sno===tgStu),x=tgDoc(date);if(!admin||!CONFIGURED||!s||!x||stuBusy)return;
+ if(x.hol)return toast('This date is a holiday');
+ const val=((x.rec||{})[s.en]||'P')==='A'?'P':'A';stuBusy=true;
+ try{await tgSetOne(date,s.en,val);stKey='';toast(dShort(date)+': '+s.name.toLowerCase()+' is now '+(val==='A'?'Absent':'Present'));await loadTgAll();if(!dirty&&$('dt').value===date)loadRec()}
+ catch(e){toast('Failed: '+(e.code||e.message))}
+ stuBusy=false;
+}
 function openStu(sno){tgStu=sno;drawStu();$('stuM').classList.remove('hidden');$('stuM').classList.add('flex')}
 function closeStu(){tgStu=null;$('stuM').classList.add('hidden');$('stuM').classList.remove('flex')}
 function drawStu(){
  const s=S.find(x=>x.sno===tgStu);if(!s||!TGALL)return;
- const docs=TGALL.filter(x=>!x.g||x.g.includes(s.g)),c=tgCalc(TGALL,s.en,s.g,'all'),st=x=>x.hol?'H':(x.rec||{})[s.en]||'P';
+ const docs=TGALL.filter(x=>!x.hol&&(!x.g||x.g.includes(s.g))),c=tgCalc(TGALL,s.en,s.g,'all'),st=x=>x.hol?'H':(x.rec||{})[s.en]||'P';
  let rg=ring(c.pct==null?0:c.pct,(c.pct||0)>=75?'#6ee7b7':'#fda4af');if(c.pct==null)rg=rg.replace('>0%<','>–<');
  const months=[...new Set(docs.map(x=>x.date.slice(0,7)))].sort();
  const body=months.length?months.map(m=>{const mc=tgCalc(TGALL,s.en,s.g,m);
-  return `<div class="mh"><b>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><span>${mc.t?`${mc.p+mc.d} of ${mc.t} days • <b style="color:${mc.pct>=75?'#059669':'#e11d48'}">${mc.pct}%</b>`:'Holiday'}</span></div><div class="dpg">${docs.filter(x=>x.date.startsWith(m)).map(x=>`<div class="dp ${st(x)}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></div>`).join('')}</div>`}).join('')
+  return `<div class="mh"><b>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><span>${mc.t?`${mc.p+mc.d} of ${mc.t} days • <b style="color:${mc.pct>=75?'#059669':'#e11d48'}">${mc.pct}%</b>`:'Holiday'}</span></div><div class="dpg">${docs.filter(x=>x.date.startsWith(m)).map(x=>`<button onclick="stuTgl('${x.date}')" class="dp ${st(x)}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></button>`).join('')}</div>`}).join('')
   :'<p class="mut">No TG attendance has been marked for this student\'s group yet.</p>';
  $('stuMB').innerHTML=`<div class="hero"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="lb">TG ATTENDANCE</div><div class="nm">${esc(s.name.toLowerCase())}</div><div class="sub">${esc(s.en)} • Roll ${s.sno} • Group ${s.g}</div></div>${rg}</div>
  <div class="hs"><div><b>${c.p}</b>Present</div><div><b>${c.a}</b>Absent</div><div><b>${c.d}</b>POD</div></div></div>
- <div class="bp">${body}<div class="mut" style="display:flex;gap:12px;margin-top:8px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span><span>● Holiday</span></div>
+ <div class="bp"><p class="mut">Tap a day to switch it between Present and Absent. It saves at once.</p>${body}<div class="mut" style="display:flex;gap:12px;margin-top:8px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span></div>
  <button onclick="closeStu()" class="tgb" style="width:100%;margin-top:12px">Close</button></div>`;
 }
 async function loadTgAll(){
  if(!CONFIGURED||!admin)return;
- try{const s=await getDocs(tgC());TGALL=shNorm(s.docs.map(d=>d.data().date?d.data():{...d.data(),date:d.id}).filter(x=>x.hol||x.rec).map(x=>({date:x.date,rec:x.rec||{},g:x.g,hol:!!x.hol,man:!!x.man}))).sort((a,b)=>a.date.localeCompare(b.date))}
+ try{const s=await getDocs(tgC());TGALL=shNorm(s.docs.map(d=>d.data().date?d.data():{...d.data(),date:d.id}).filter(x=>x.hol||x.rec).map(x=>({date:x.date,rec:x.rec||{},g:x.g,hol:isHol(x,x.date),man:!!x.man}))).sort((a,b)=>a.date.localeCompare(b.date))}
  catch(e){toast('Could not load TG data: '+(e.code||e.message))}
  renderTgBox();if(tgStu)drawStu();
 }
@@ -1105,7 +1129,7 @@ function iconify(root){
   while((m=EMRE.exec(s))){f.append(s.slice(last,m.index));const b=document.createElement('span');b.innerHTML=ic(EMO[m[1]]);f.append(b.firstChild);last=m.index+m[0].length}
   f.append(s.slice(last));t.replaceWith(f)})}
 
-Object.assign(window,{toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
+Object.assign(window,{stuTgl,toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
 if(myEn&&!S.some(s=>s.en===myEn)&&!hashCls()){const c=CLASSES.find(c=>seedFor(c.id).some(s=>s.en===myEn));if(c)switchClass(c.id)}
 fillClassSel();tabs();filters();chrome();loadRec();initFirebase();
 iconify(document.body);
