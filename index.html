@@ -616,7 +616,7 @@ if(D.length)t+=`*On Leave - POD (${D.length}):*\n`+D.map(s=>`${s.sno}. ${s.name}
 if(!A.length&&!D.length)t+='All students are Present (P)!';
 if(location.protocol.startsWith('http'))t+=`\n\nCheck your attendance here: ${location.origin}${location.pathname}#${encodeURIComponent(cls)}`;
 await clip(t);toast('Copied report text!')}
-let tt;function toast(m){$('toastMsg').textContent=m;const t=$('toast');t.classList.remove('translate-y-20','opacity-0');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),2600)}
+let tt;function toast(m,ms){$('toastMsg').textContent=m;const t=$('toast');t.classList.remove('translate-y-20','opacity-0');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),ms||2600)}
 
 /* ---------- Names copy ---------- */
 let nmSt='P',nmText='';
@@ -934,12 +934,16 @@ async function setupPush(){
 async function pushSend(n){
  if(!WORKER_ON)return;
  let pass=ls.g('kaksha-push-pass');
- if(!pass){pass=prompt('Push password (the ADMIN_PASS you set in Cloudflare):');if(!pass)return toast('Posted. Push not sent (no password).');ls.s('kaksha-push-pass',pass)}
+ if(!pass){pass=prompt('Push password (the ADMIN_PASS you set in Cloudflare):');if(!pass)return toast('Notice posted, but push NOT sent: no push password was entered.',7000);ls.s('kaksha-push-pass',pass)}
+ toast('Notice posted. Sending push…',16000);
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
  try{
-  const r=await fetch(PUSH_WORKER+'/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass,topic:cls,title:n.title,body:n.body||({pdf:'New PDF / notes',vote:'New class poll'}[n.type]||'New announcement'),link:location.origin+location.pathname+'#'+encodeURIComponent(cls)})});
-  if(r.status===401){ls.d('kaksha-push-pass');return toast('Wrong push password. Post again to retry.')}
-  const j=await r.json();toast(j.ok?'Push sent to all subscribed students':'Push failed: '+(j.detail||j.error||r.status));
- }catch(e){toast('Push failed: '+(e.message||e))}
+  const r=await fetch(PUSH_WORKER+'/send',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({pass,topic:cls,title:n.title,body:n.body||({pdf:'New PDF / notes',vote:'New class poll'}[n.type]||'New announcement'),link:location.origin+location.pathname+'#'+encodeURIComponent(cls)})});
+  clearTimeout(tm);
+  if(r.status===401){ls.d('kaksha-push-pass');return toast('Push NOT sent: wrong push password. Post again and enter it again.',7000)}
+  let j={},raw='';try{raw=await r.text();j=JSON.parse(raw)}catch(e){}
+  toast(j.ok?'Push sent to all subscribed students':'Push NOT sent (server said '+r.status+'): '+String(j.detail||j.error||raw||'no reason given').slice(0,160),j.ok?3000:10000);
+ }catch(e){clearTimeout(tm);toast(e.name==='AbortError'?'Push NOT sent: the push server did not answer in 15 seconds.':'Push NOT sent: cannot reach the push server ('+(e.message||e)+').',10000)}
 }
 async function enableAlerts(){
  try{
