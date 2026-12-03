@@ -96,18 +96,8 @@ button.rq{cursor:pointer}button.rq:active{transform:scale(.97)}
 .tpc{width:78px;flex:none;text-align:right}.tpc b{font-size:14px}.tpc b.g{color:#059669}.tpc b.r{color:#e11d48}
 .tgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgs div{background:#f4f5ff;border-radius:14px;padding:9px 4px;text-align:center;font-size:10px;font-weight:700;color:#6b6f93;text-transform:uppercase}.tgs b{display:block;font-size:19px;color:#1e1b4b}
 .tgb{border:1px solid #e0e4f4;background:#f4f5ff;color:#4338ca;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
-.cm{font-size:12px;font-weight:700;color:#1e1b4b;margin:10px 0 6px}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cg em{font-style:normal;text-align:center;font-size:10px;font-weight:700;color:#8b8fa8}
-.cc{position:relative;aspect-ratio:1;border-radius:11px;font-size:12.5px;font-weight:700;border:1.5px solid transparent;cursor:pointer;display:grid;place-items:center;padding:0;font-family:inherit}
-.cc.full{background:#d1fae5;color:#047857}.cc.part{background:#fef3c7;color:#b45309}.cc.lec{background:#e0f2fe;color:#0369a1}
-.cc.none{background:#fff;color:#be123c;border:1.5px dashed #fda4af}.cc.off,.cc.fut{background:#f4f5fb;color:#b6b9cf}
-.cc.sel{outline:2.5px solid #4f46e5;outline-offset:1px}.cc.tdy{text-decoration:underline}
-.cc u{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#e11d48}
-.clg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#6b6f93;margin-top:8px}
-.clg i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:4px;vertical-align:-1px}
-.cdb{border:1px solid #e6e9f8;background:#f8f9ff;border-radius:16px;padding:12px;margin-top:10px;font-size:12px}
-.cdb .nmz{margin-top:6px;line-height:1.6;color:#55587a;text-transform:capitalize}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#1e1b4b;margin:12px 0 6px}.mh span{font-weight:600;color:#8b8fa8;font-size:11px}
+.tgr{cursor:pointer}.tgr:active{background:#f4f5ff}
 </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -260,6 +250,7 @@ button.rq{cursor:pointer}button.rq:active{transform:scale(.97)}
 <div id="nmList" class="rounded-xl border border-stone-200 bg-stone-50 p-3 text-[13px] leading-relaxed min-h-[120px] whitespace-pre-line"></div>
 <button onclick="copyNames()" class="w-full py-2.5 rounded-lg text-sm font-bold bg-indigo-700 text-white hover:bg-indigo-800">📋 Copy All</button>
 </div></div></div>
+<div id="stuM" class="fixed inset-0 z-50 hidden bg-indigo-950/60 items-end sm:items-center justify-center sm:p-3" onclick="if(event.target===this)closeStu()"><div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl max-h-[88vh] overflow-auto" id="stuMB"></div></div>
 <script type="module">
 /* ================= FIREBASE CONFIG ================= */
 const firebaseConfig = {
@@ -431,11 +422,11 @@ async function loadRec(){
  prevKey=docKey();tgRec={};tgExists=false;LD={mode:'none',ov:{},rec:{}};
  const dt=$('dt').value,isTG=$('lec').value===TG;
  if(!CONFIGURED||!dt||!$('lec').value){recompute();return}
- const onT=d=>{tgExists=d.exists();tgRec=tgExists?(d.data().rec||{}):{};recompute()};
+ const onT=d=>{[tgRec,tgExists]=shDay(dt,d.exists()?(d.data().rec||{}):{},d.exists());recompute()};
  const onL=d=>{const x=d.exists()?d.data():null;LD=!x?{mode:'none',ov:{},rec:{}}:x.v===2?{mode:'v2',ov:x.ov||{},rec:{}}:{mode:'legacy',ov:{},rec:x.rec||{}};recompute()};
  const er=e=>toast('Load error: '+(e.code||e.message));
  if(admin){
-  try{const a=await getDoc(tgRef(dt));tgExists=a.exists();tgRec=tgExists?(a.data().rec||{}):{};
+  try{const a=await getDoc(tgRef(dt));[tgRec,tgExists]=shDay(dt,a.exists()?(a.data().rec||{}):{},a.exists());
    if(!isTG){const b=await getDoc(attRef(docKey()));onL(b)}else recompute()}catch(e){er(e)}
  }else{
   unsubRec=onSnapshot(tgRef(dt),onT,er);
@@ -453,7 +444,7 @@ async function saveAtt(){
   if(lid===TG){
    const rec={};S.forEach(s=>{if(s.st!=='P')rec[s.en]=s.st});
    const og=await getDoc(tgRef(dt)),gg=og.exists()?og.data().g:null;
-   await setDoc(tgRef(dt),{date:dt,cls,rec,updatedAt:Date.now(),...(gg?{g:gg}:{})});tgRec=rec;tgExists=true;
+   await setDoc(tgRef(dt),{date:dt,cls,rec,updatedAt:Date.now(),...(gg?{g:gg}:{})});[tgRec]=shDay(dt,rec,true);tgExists=true;
   }else if(LD.mode==='legacy'){
    const rec={};S.forEach(s=>{if(s.st!=='P')rec[s.en]=s.st});
    await setDoc(attRef(docKey()),{date:dt,lec:lid,cls,rec,updatedAt:Date.now()});LD={mode:'legacy',ov:{},rec};
@@ -816,7 +807,7 @@ async function loadMyStats(force){
  if(!CONFIGURED||!myEn)return;const k=cls+myEn;if(!force&&stKey===k)return;stKey=k;MYST='loading';renderHome();
  try{
   const t=await getDocs(tgC());
-  MYST={docs:t.docs.map(d=>{const x=d.data();return{date:x.date||d.id,rec:x.rec||{},g:x.g}}).sort((a,b)=>b.date.localeCompare(a.date))};
+  MYST={docs:shNorm(t.docs.map(d=>{const x=d.data();return{date:x.date||d.id,rec:x.rec||{},g:x.g}})).sort((a,b)=>b.date.localeCompare(a.date))};
  }catch(e){MYST={err:e.code||e.message}}
  renderHome();
 }
@@ -938,84 +929,43 @@ async function decideReq(id,ok){
 setInterval(()=>{renderInbox();renderHome()},30000);
 const TGSHEET={dates:['2026-09-09','2026-09-10','2026-09-11','2026-09-12','2026-09-16','2026-09-17','2026-09-18','2026-09-21','2026-09-22','2026-09-23','2026-09-24','2026-09-25','2026-09-26','2026-09-28','2026-09-29','2026-10-05','2026-10-06','2026-10-07','2026-10-08','2026-10-09','2026-10-10','2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16','2026-10-21','2026-10-22','2026-10-23','2026-11-02','2026-11-03','2026-11-04','2026-11-13','2026-11-14','2026-11-16','2026-11-17','2026-11-18','2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-30'],rows:{'1115':'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA','1116':'AAAAPPPPPAPAPPPAAPPPPPPPPAAPAPPPPPPPPPAAPPPPAP','1117':'AAAAAPAAAPPAPAAAAAAAAAAAAAAAAAPPAAAAAAAAAAAAAA','1118':'AAAAAAAPPAPPAPPPPPPPAPPPAAPPAAAAAAAPPPPPPPPPAA','1120':'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPPPAAAAAPPPAPPPAA','1121':'AAAAAAAPPPPPAPPPPPPAAAAAAAAPAAAAAAAPPAPPAAAPAA','1122':'PPAAPAPPPAPPPPPAAPPAAAPPPAAAAPPPAAAPPPPPAAAAAP','1123':'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA','1124':'AAAAAAAPPAPAPPPPPAPPPPAPAAAAAPPAAAAPAAAAPAAAPA','1125':'AAAAAAAPPPPAAPPPPPAAAAPPAAAPPPPPAAAPPPPPPPPAPP','1126':'PPAPPPPPPPPPPPPPPPPPPPPPPAPPPPPPPPPPPPPPPPPPPP','1127':'AAPAAAAAAAAAPAPAAAAAAAAAAAAAPPPPAAAPPPPPPPPPAP','1128':'APAAAAPPPPPAAPPPAPPPPPPPAAPPPPPAPAAPPPPPPPPPPP','1129':'PPAAPPPPAPAAAPAPPPPPPPAPPPAPPPAPAAAPPPAPPPAPAP','1130':'AAAPAAAAAAPAPAAAAAAAAAAAAAPPPPPPAAAPPPPPAPPPAP','1131':'PPPPPPAPAAPPPPPPPPAPPPAPPPPPAAPPAAAPPPPPPAAAAP','1132':'AAAAPPPPPAPAAPPPPPPPPPAPAAAAAPAAAAAAAAAAAAAAAP','1133':'AAPAPPPAAAAAAAAAPPAPAAAAPAAAAAAAAAAAAAAAAAAAAA','1134':'APPAPPPAPAPAPPAPPPPPAPPPAPAPAPPAAAAPPAPAAPPAAA','1135':'PPAAPPAPPAPAAPPPPPPAAAPPAAAAAPAAAAAPPPAPPAAAAA','1136':'PPPAPPPPAPPAPPPPPPPPPPPPPPPPPAPPPAAPPPPPPPPPPP','1137':'AAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAA','1138':'PPAPPPPPPAPAAPPPPPPPAPAPAAAAAPAAAAAPPPAPPAPAAP','1139':'AAPAAAAPPPAAPAPAAAPPAAPAAAAAAAPAAAAPPAAAAAPPPA','1140':'PPAPPPPPPAPAPPPPPPPPPPPPAAPPPPPPAAPPPPPPPPPPPP','1141':'APAAPPPPPAPAAPPPPPPPPPPPPPAPPPPPAPPPPPPPPPPPPP','1142':'APAAPPPAAAAPAPAAPPPPPPPPPPAPPAAAPPPPPPPPPAPPAP','1143':'AAPAAAAAAAAAAPPAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAA','1144':'AAAPPPAAPAPAAPPAPAAAAAAAAAAAPAAAAAAPPPAAPAAAAA','1145':'PPAAPPAAPAPPPPPPPPPPPPPPPAPPPPPPAPPPPPPPPPAPPP','1146':'AAPAPPAPAAAAAAAAPPAAAAPAAAAAPAPAAAAAAPPAAAAAAA','1147':'APPPPPPAAPPPPPPAPAPPAAAPPAAAAAAAAAAAAAAAAAAAAA','1148':'PPPPPAPPAAAPAPPPPPPPPPAPPPPPAPPAAAAAAAAPPPPPPP','1150':'PAAAAAAAAAAAAAAPPPPPPPPPAAPAAPPAAAAPPPAPAAPPAA','1151':'APPAPPPPPAPAAPPPPPPAAAPPPAAPPAPAAAAAPPAPPPAAAP','1152':'AAAAPPAPAPAAAPPPAPPPAPPPAAAPAAPPAAAPPPPPAPAPPP'}};
 /* ================= Admin: TG attendance % of every student ================= */
-let TGALL=null,tgMon='all',tgGrp=0,tgQ='',tgSort='roll',tgDay=null,TGLEC={};
-/* ---- Marked-days calendar: which dates have TG attendance, which do not, and does each sheet date match the sheet ---- */
-const tgDoc=d=>(TGALL||[]).find(x=>x.date===d);
-const dGroups=x=>Array.isArray(x.g)&&x.g.length?x.g:[1,2];
-const shKey=en=>en.startsWith('0537AL25')?en.slice(8):'';
-function sheetDiff(d){
- if(!isDef())return null;const i=TGSHEET.dates.indexOf(d);if(i<0)return null;
- const x=tgDoc(d),has=x&&dGroups(x).includes(2),out=[];
- S.forEach(s=>{const row=TGSHEET.rows[shKey(s.en)];if(!row)return;const want=row[i],got=has?((x.rec||{})[s.en]||'P'):'–';if(want!==got)out.push({s,want,got})});
+let TGALL=null,tgMon='all',tgGrp=0,tgQ='',tgSort='roll',tgStu=null;
+/* ---- The Sep-Nov sheet is the source of truth for the sheet students (AIML Set-B Group 2): on every read the app
+   uses the sheet for those students, counts them only on the sheet's dates between 7 Sep and 30 Nov, and ignores
+   whatever the database holds for them in that period. Nothing is written to the database for this. ---- */
+const SH0='2026-09-07',SH1='2026-11-30';
+const shEn=en=>en.startsWith('0537AL25')&&!!TGSHEET.rows[en.slice(8)];
+function shRec(i,old){const rec={};Object.entries(old||{}).forEach(([en,st])=>{if(!shEn(en))rec[en]=st});Object.keys(TGSHEET.rows).forEach(k=>{if(TGSHEET.rows[k][i]==='A')rec['0537AL25'+k]='A'});return rec}
+function shNorm(docs){
+ if(!isDef())return docs;const out=[],seen=new Set();
+ docs.forEach(x=>{const i=TGSHEET.dates.indexOf(x.date);
+  if(i>=0){seen.add(x.date);out.push({...x,rec:shRec(i,x.rec),g:x.g?[...new Set([...x.g,2])].sort():undefined})}
+  else if(x.date>=SH0&&x.date<=SH1){const g=(x.g||[1,2]).filter(v=>v!==2);if(g.length)out.push({...x,g})}
+  else out.push(x)});
+ TGSHEET.dates.forEach((d,i)=>{if(!seen.has(d))out.push({date:d,rec:shRec(i,{}),g:[2]})});
  return out;
 }
-function dayInfo(d){
- const x=tgDoc(d);
- if(x){const g=dGroups(x);if(tgGrp?g.includes(tgGrp):(g.includes(1)&&g.includes(2)))return 'full';if(!tgGrp)return 'part'}
- if(d>todayStr())return 'fut';
- if(TGLEC[d])return 'lec';
- return new Date(d+'T00:00:00').getDay()===0?'off':'none';
-}
-function calHtml(){
- const today=todayStr(),ms=new Set(TGALL.map(x=>x.date.slice(0,7)));ms.add(today.slice(0,7));
- const first=TGALL.length?TGALL[0].date:today;let mk=0,un=0;
- const blocks=[...ms].sort().filter(m=>tgMon==='all'||m===tgMon).map(m=>{
-  const y=+m.slice(0,4),mo=+m.slice(5),n=new Date(y,mo,0).getDate(),off=(new Date(y,mo-1,1).getDay()+6)%7;
-  let cells='<span></span>'.repeat(off);
-  for(let i=1;i<=n;i++){const d=m+'-'+String(i).padStart(2,'0'),k=dayInfo(d),df=sheetDiff(d);
-   if(k==='full'||k==='part')mk++;else if((k==='none'||k==='lec')&&d>=first)un++;
-   cells+=`<button onclick="tgPickDay('${d}')" class="cc ${k}${d===tgDay?' sel':''}${d===today?' tdy':''}">${i}${df&&df.length?'<u></u>':''}</button>`}
-  return `<div class="cm">${MN[mo-1]} ${y}</div><div class="cg">${['M','T','W','T','F','S','S'].map(x=>`<em>${x}</em>`).join('')}${cells}</div>`}).join('');
- let sc='';
- if(isDef()){const bad=TGSHEET.dates.filter(d=>sheetDiff(d).length).length;
-  sc=bad?`<div class="rq wait" style="margin-top:8px;white-space:normal">⚠ ${bad} of ${TGSHEET.dates.length} sheet dates do not match the sheet yet (red dot). Tap a date to fix it, or use the Replace button below.</div>`
-   :`<div class="rq ok" style="margin-top:8px;white-space:normal">✔ All ${TGSHEET.dates.length} sheet dates match the Sep–Nov sheets exactly</div>`}
- return `<div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px;color:#1e1b4b">Marked days${tgGrp?' • Group '+tgGrp:''}</b><span class="mut"><b style="color:#047857">${mk} marked</b> • <b style="color:#be123c">${un} not marked</b></span></div>${sc}${blocks}
- <div class="clg"><span><i style="background:#d1fae5"></i>Marked</span><span><i style="background:#fef3c7"></i>Only one group</span><span><i style="background:#e0f2fe"></i>Lecture only, no TG</span><span><i style="background:#fff;border:1.5px dashed #fda4af"></i>Not marked</span><span><i style="background:#f4f5fb"></i>Sunday / upcoming</span></div>${dayHtml()}</div>`;
-}
-function dayHtml(){
- if(!tgDay)return '<p class="mut" style="margin-top:8px">Tap any date to see who was present and absent that day.</p>';
- const d=tgDay,x=tgDoc(d),k=dayInfo(d),g=x?dGroups(x):[],cov=x&&(!tgGrp||g.includes(tgGrp));
- const nice=new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
- const lab={full:['ok','Marked'],part:['wait','Only Group '+g[0]+' marked'],lec:['wait','TG not marked'],none:['no','Not marked'],off:['no','Sunday • not marked'],fut:['no','Upcoming']}[k];
- let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:13px;color:#1e1b4b">${nice}</b><span class="rq ${lab[0]}">${lab[1]}</span></div>`;
- if(cov){
-  const L=S.filter(s=>g.includes(s.g)&&(!tgGrp||s.g===tgGrp)),st=s=>(x.rec||{})[s.en]||'P',A=L.filter(s=>st(s)==='A'),D=L.filter(s=>st(s)==='POD');
-  h+=`<div class="tgs" style="margin-top:8px"><div><b style="color:#059669">${L.length-A.length-D.length}</b>Present</div><div><b style="color:#e11d48">${A.length}</b>Absent</div><div><b style="color:#b45309">${D.length}</b>POD</div></div>`
-   +(A.length?`<div class="nmz"><b style="color:#be123c">Absent:</b> ${A.map(s=>s.sno+'. '+esc(s.name.toLowerCase())).join(', ')}</div>`:'<div class="nmz">Nobody was absent.</div>')
-   +(D.length?`<div class="nmz"><b style="color:#b45309">POD:</b> ${D.map(s=>s.sno+'. '+esc(s.name.toLowerCase())).join(', ')}</div>`:'');
- }else if(x&&tgGrp)h+=`<p class="mut" style="margin-top:6px">TG is marked only for Group ${g.join(', ')} on this day.</p>`;
- if(TGLEC[d])h+=`<p class="mut" style="margin-top:6px">${TGLEC[d]} lecture record${TGLEC[d]===1?'':'s'} saved on this day.</p>`;
- const df=sheetDiff(d);
- if(df)h+=df.length?`<div class="nmz" style="text-transform:none"><b style="color:#b45309">⚠ ${df.length} difference${df.length===1?'':'s'} from the sheet:</b> ${df.slice(0,40).map(o=>`<span style="text-transform:capitalize">${esc(o.s.name.toLowerCase())}</span> (sheet ${o.want}, app ${o.got})`).join(', ')}</div><button onclick="tgFixDay('${d}')" class="tgb" style="margin-top:8px;width:100%">📥 Fix this day from the sheet</button>`
-  :'<div class="nmz" style="color:#047857;text-transform:none">✔ Group 2 matches the sheet exactly</div>';
- if(k!=='fut')h+=`<button onclick="tgOpenDay('${d}')" class="tgb" style="margin-top:8px;width:100%">📋 ${x?'Open / edit':'Mark'} this day in Attendance</button>`;
- return `<div class="cdb">${h}</div>`;
-}
-function tgPickDay(d){tgDay=tgDay===d?null:d;renderTgBox()}
-function tgOpenDay(d){
- if(dirty&&!confirm('You have unsaved changes. Discard them?'))return;
- $('dt').value=d;$('lec').value=TG;dirty=false;setTab('att');loadRec();
-}
-async function tgFixDay(d){
- const i=TGSHEET.dates.indexOf(d);if(!admin||!CONFIGURED||!isDef()||i<0)return;
- if(!confirm('Write Group 2 TG attendance for '+d+' exactly as in the sheet? Group 1 is not touched.'))return;
- try{
-  const stu={};S.forEach(s=>stu[s.en]=s);
-  const sn=await getDoc(tgRef(d)),od=sn.exists()?sn.data():null,rec={};
-  Object.entries((od&&od.rec)||{}).forEach(([en,st])=>{if(stu[en]&&!TGSHEET.rows[shKey(en)])rec[en]=st});
-  Object.keys(TGSHEET.rows).forEach(k=>{const en='0537AL25'+k;if(stu[en]&&TGSHEET.rows[k][i]==='A')rec[en]='A'});
-  const g=od?(od.g?[...new Set([...od.g,2])].sort():[1,2]):[2];
-  await setDoc(tgRef(d),{date:d,cls,rec,g,src:'sheet',updatedAt:Date.now()});
-  stKey='';toast('Fixed: '+d+' now matches the sheet');loadTgAll();if(!dirty&&$('dt').value===d)loadRec();
- }catch(e){toast('Failed: '+(e.code||e.message))}
+function shDay(dt,rec,ex){if(!isDef())return[rec,ex];const i=TGSHEET.dates.indexOf(dt);return i<0?[rec,ex]:[shRec(i,rec),true]}
+function openStu(sno){tgStu=sno;drawStu();$('stuM').classList.remove('hidden');$('stuM').classList.add('flex')}
+function closeStu(){tgStu=null;$('stuM').classList.add('hidden');$('stuM').classList.remove('flex')}
+function drawStu(){
+ const s=S.find(x=>x.sno===tgStu);if(!s||!TGALL)return;
+ const docs=TGALL.filter(x=>!x.g||x.g.includes(s.g)),c=tgCalc(TGALL,s.en,s.g,'all'),st=x=>(x.rec||{})[s.en]||'P';
+ let rg=ring(c.pct==null?0:c.pct,(c.pct||0)>=75?'#6ee7b7':'#fda4af');if(c.pct==null)rg=rg.replace('>0%<','>–<');
+ const months=[...new Set(docs.map(x=>x.date.slice(0,7)))].sort();
+ const body=months.length?months.map(m=>{const mc=tgCalc(TGALL,s.en,s.g,m);
+  return `<div class="mh"><b>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><span>${mc.p+mc.d} of ${mc.t} days • <b style="color:${mc.pct>=75?'#059669':'#e11d48'}">${mc.pct}%</b></span></div><div class="dpg">${docs.filter(x=>x.date.startsWith(m)).map(x=>`<div class="dp ${st(x)}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></div>`).join('')}</div>`}).join('')
+  :'<p class="mut">No TG attendance has been marked for this student\'s group yet.</p>';
+ $('stuMB').innerHTML=`<div class="hero"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="lb">TG ATTENDANCE</div><div class="nm">${esc(s.name.toLowerCase())}</div><div class="sub">${esc(s.en)} • Roll ${s.sno} • Group ${s.g}</div></div>${rg}</div>
+ <div class="hs"><div><b>${c.p}</b>Present</div><div><b>${c.a}</b>Absent</div><div><b>${c.d}</b>POD</div></div></div>
+ <div class="bp">${body}<div class="mut" style="display:flex;gap:12px;margin-top:8px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span></div>
+ <button onclick="closeStu()" class="tgb" style="width:100%;margin-top:12px">Close</button></div>`;
 }
 async function loadTgAll(){
  if(!CONFIGURED||!admin)return;
- getDocs(attC()).then(a=>{const m={};a.docs.forEach(d=>{const dt=d.data().date||d.id.split('_')[0];m[dt]=(m[dt]||0)+1});TGLEC=m;renderTgBox()}).catch(()=>{});
- try{const s=await getDocs(tgC());TGALL=s.docs.map(d=>{const x=d.data();return{date:x.date||d.id,rec:x.rec||{},g:x.g}}).sort((a,b)=>a.date.localeCompare(b.date))}
+ try{const s=await getDocs(tgC());TGALL=shNorm(s.docs.map(d=>{const x=d.data();return{date:x.date||d.id,rec:x.rec||{},g:x.g}})).sort((a,b)=>a.date.localeCompare(b.date))}
  catch(e){toast('Could not load TG data: '+(e.code||e.message))}
- renderTgBox();
+ renderTgBox();if(tgStu)drawStu();
 }
 function tgRows(){return S.filter(s=>!tgGrp||s.g===tgGrp).map(s=>({s,c:tgCalc(TGALL||[],s.en,s.g,tgMon)}))}
 function renderTgBox(){
@@ -1028,18 +978,15 @@ function renderTgBox(){
  <div class="tgs"><div><b>${avg==null?'–':avg+'%'}</b>Average</div><div><b>${R.length}</b>With data</div><div><b style="color:${low?'#e11d48':'#1e1b4b'}">${low}</b>Below 75%</div></div>
  <div class="dcs" style="padding:0">${ch(tgMon==='all',"tgSetMon('all')",'All months')}${months.map(m=>ch(tgMon===m,`tgSetMon('${m}')`,MN[+m.slice(5)-1])).join('')}</div>
  <div class="dcs" style="padding:0">${ch(!tgGrp,'tgSetGrp(0)','All groups')}${ch(tgGrp===1,'tgSetGrp(1)','Group 1')}${ch(tgGrp===2,'tgSetGrp(2)','Group 2')}${ch(tgSort==='low','tgToggleSort()','Lowest first')}</div>
- ${calHtml()}
- <div style="border-top:1px solid #f0f1fa;padding-top:10px"><b style="font-size:13px;color:#1e1b4b">Student-wise TG %</b></div>
  <div class="flex gap-2"><input value="${esc(tgQ)}" oninput="tgSearch(this.value)" placeholder="Search student" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none"><button onclick="xlsTg()" class="tgb">⬇ Excel</button></div>
- ${isDef()?`<button onclick="importTG()" class="tgb" style="width:100%;text-align:left">📥 Replace Group 2 TG data with the Sep–Nov sheets</button>`:''}
- <div id="tgList"></div><p class="mut">Percent = (Present + POD) ÷ TG days. A student is counted only for TG days that were marked for their group.</p>`;
+ <div id="tgList"></div><p class="mut">Tap a student to see their day-by-day attendance.${isDef()?' Group 2 (Sep–Nov) is taken straight from the sheets.':''} Percent = (Present + POD) ÷ TG days. A student is counted only for TG days that were marked for their group.</p>`;
  renderTgList();
 }
 function renderTgList(){
  const L=$('tgList');if(!L||!TGALL)return;
  const q=tgQ.trim().toLowerCase();let R=tgRows().filter(r=>!q||r.s.name.toLowerCase().includes(q)||r.s.en.toLowerCase().includes(q));
  if(tgSort==='low')R=R.sort((a,b)=>(a.c.pct==null)-(b.c.pct==null)||(a.c.pct-b.c.pct)||a.s.sno-b.s.sno);
- L.innerHTML=R.map(({s,c})=>`<div class="tgr"><span class="tn">${s.sno}</span><div class="min-w-0 flex-1"><div class="tnm">${esc(s.name.toLowerCase())}</div><div class="tsb">${esc(s.en)} • G${s.g} • ${c.t?`${c.p+c.d}/${c.t} days`:'no TG records'}</div></div><div class="tpc"><b class="${c.pct==null?'':c.pct>=75?'g':'r'}">${c.pct==null?'–':c.pct+'%'}</b><div class="bar"><div class="${(c.pct||0)>=75?'bg-g':'bg-r'}" style="width:${c.pct||0}%"></div></div></div></div>`).join('')||'<div class="em">No students found.</div>';
+ L.innerHTML=R.map(({s,c})=>`<div class="tgr" onclick="openStu(${s.sno})"><span class="tn">${s.sno}</span><div class="min-w-0 flex-1"><div class="tnm">${esc(s.name.toLowerCase())}</div><div class="tsb">${esc(s.en)} • G${s.g} • ${c.t?`${c.p+c.d}/${c.t} days`:'no TG records'}</div></div><div class="tpc"><b class="${c.pct==null?'':c.pct>=75?'g':'r'}">${c.pct==null?'–':c.pct+'%'}</b><div class="bar"><div class="${(c.pct||0)>=75?'bg-g':'bg-r'}" style="width:${c.pct||0}%"></div></div></div></div>`).join('')||'<div class="em">No students found.</div>';
 }
 function tgSetMon(m){tgMon=m;renderTgBox()}
 function tgSetGrp(g){tgGrp=g;renderTgBox()}
@@ -1141,7 +1088,7 @@ function iconify(root){
   while((m=EMRE.exec(s))){f.append(s.slice(last,m.index));const b=document.createElement('span');b.innerHTML=ic(EMO[m[1]]);f.append(b.firstChild);last=m.index+m[0].length}
   f.append(s.slice(last));t.replaceWith(f)})}
 
-Object.assign(window,{tgPickDay,tgOpenDay,tgFixDay,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
+Object.assign(window,{openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
 if(myEn&&!S.some(s=>s.en===myEn)&&!hashCls()){const c=CLASSES.find(c=>seedFor(c.id).some(s=>s.en===myEn));if(c)switchClass(c.id)}
 fillClassSel();tabs();filters();chrome();loadRec();initFirebase();
 iconify(document.body);
