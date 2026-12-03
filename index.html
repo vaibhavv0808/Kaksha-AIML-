@@ -1026,10 +1026,9 @@ const TGSHEET={dates:['2026-09-09','2026-09-10','2026-09-11','2026-09-12','2026-
 /* ================= Admin: TG attendance % of every student ================= */
 let TGALL=null,tgMon='all',tgGrp=0,tgQ='',tgSort='roll',tgStu=null;
 /* ---- The Sep-Nov sheet is the source of truth for the sheet students (AIML Set-B Group 2): on every read the app
-   uses the sheet for those students, counts them only on the sheet's dates between 7 Sep and 30 Nov, and ignores
-   whatever the database holds for them in that period. Nothing is written to the database for this. ---- */
+   uses the sheet for those students on the sheet's own dates, until the admin or TG saves that date themselves.
+   Every other date (for example 7 and 8 Sep) is counted exactly as it is marked in the database. ---- */
 const dShort=d=>+d.slice(8)+' '+MN[+d.slice(5,7)-1],tgDoc=d=>(TGALL||[]).find(x=>x.date===d);
-const SH0='2026-09-07',SH1='2026-11-30';
 const shEn=en=>en.startsWith('0537AL25')&&!!TGSHEET.rows[en.slice(8)];
 function shRec(i,old){const rec={};Object.entries(old||{}).forEach(([en,st])=>{if(!shEn(en))rec[en]=st});Object.keys(TGSHEET.rows).forEach(k=>{if(TGSHEET.rows[k][i]==='A')rec['0537AL25'+k]='A'});return rec}
 function shNorm(docs){
@@ -1037,7 +1036,6 @@ function shNorm(docs){
  docs.forEach(x=>{const i=TGSHEET.dates.indexOf(x.date);
   if(x.hol||(i>=0&&x.man)){seen.add(x.date);out.push(x);return}
   if(i>=0){seen.add(x.date);out.push({...x,rec:shRec(i,x.rec),g:x.g?[...new Set([...x.g,2])].sort():undefined})}
-  else if(x.date>=SH0&&x.date<=SH1){const g=(x.g||[1,2]).filter(v=>v!==2);if(g.length)out.push({...x,g})}
   else out.push(x)});
  TGSHEET.dates.forEach((d,i)=>{if(!seen.has(d))out.push({date:d,rec:shRec(i,{}),g:[2]})});
  return out;
