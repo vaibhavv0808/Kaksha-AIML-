@@ -690,7 +690,7 @@ const nDoc=id=>isDef()?doc(db,'notices',id):doc(db,'classes',cls,'notices',id);
 function listenNotices(){
  if(unsubN){unsubN();unsubN=null}NOTICES=[];seenN=false;
  if(!CONFIGURED)return;
- unsubN=onSnapshot(nCol(),sn=>{const first=!seenN;seenN=true;if(!first&&!admin&&window.Notification&&Notification.permission==='granted')sn.docChanges().forEach(c=>{if(c.type==='added'){const n=c.doc.data(),me=S.find(s=>s.en===myEn);if(n.g&&!(me&&me.g===n.g))return;try{new Notification((n.title||'New notice'),{body:n.body||className()})}catch(e){}}});NOTICES=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);renderHome()},()=>{});
+ unsubN=onSnapshot(nCol(),sn=>{const first=!seenN;seenN=true;if(!first&&!admin&&window.Notification&&Notification.permission==='granted')sn.docChanges().forEach(c=>{if(c.type==='added'){const n=c.doc.data(),me=S.find(s=>s.en===myEn);if(n.g&&!(me&&me.g===n.g))return;notifyBar(n.title||'New notice',n.body||className())}});NOTICES=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);renderHome()},()=>{});
 }
 let admTab='att';
 function setTab(t){admTab=t;applyView();if(t==='tg')loadTgAll();window.scrollTo({top:0})}
@@ -712,7 +712,7 @@ function stuLogin(){
  let m=S.find(s=>s.en===v)||(v.length===4?S.find(s=>s.en.endsWith(v)):null);
  if(!m){const c=CLASSES.find(c=>c.id!==cls&&seedFor(c.id).some(s=>s.en===v));if(c){switchClass(c.id);m=S.find(s=>s.en===v)}}
  if(!m)return toast('Enrollment number not found. Please check it.');
- myEn=m.en;ls.s('kaksha-en',myEn);renderHome();toast('Welcome '+m.name.toLowerCase());
+ myEn=m.en;ls.s('kaksha-en',myEn);renderHome();if('Notification' in window&&Notification.permission==='granted'&&CONFIGURED)setupPush().then(()=>chrome()).catch(()=>{});toast('Welcome '+m.name.toLowerCase());
 }
 function stuSwitch(){myEn=null;ls.d('kaksha-en');renderHome()}
 function setDay(d){tday=d;renderHome()}
@@ -898,7 +898,13 @@ async function loadMyStats(force){
 const LN=id=>id==='__tg'?'TG (whole day)':(LECS.find(l=>l.id===id)||{name:id}).name;
 const bx=h=>`<div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-3.5">${h}</div>`;
 const SB={P:'bg-emerald-100 text-emerald-700',A:'bg-rose-600 text-white',POD:'bg-amber-500 text-white'};
-const alertBtn=()=>('Notification' in window&&Notification.permission==='default'&&!admin)?`<button onclick="enableAlerts()" class="${hb}">🔔 Alerts</button>`:'';
+async function notifyBar(title,body){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const o={body:body||'',tag:'kaksha:'+title,renotify:true};
+ try{const r='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;if(r&&r.showNotification){await r.showNotification(title,o);return}}catch(e){}
+ try{new Notification(title,o)}catch(e){}
+}
+const alertBtn=()=>('Notification' in window&&!admin&&(Notification.permission==='default'||(Notification.permission==='granted'&&WORKER_ON&&!ls.g('kaksha-push-sub'))))?`<button onclick="enableAlerts()" class="${hb}">🔔 Alerts</button>`:'';
 /* ---- Push notifications that arrive even when the site is closed (Firebase Cloud Messaging) ---- */
 const PUSH_WORKER='https://kaksh-push.artificialintelligence88808.workers.dev'; // Cloudflare Worker link (see worker.js)
 const WORKER_ON=!PUSH_WORKER.startsWith('PASTE');
@@ -913,7 +919,7 @@ async function setupPush(){
  await navigator.serviceWorker.ready;
  const msg=M.getMessaging(fbApp);
  const tok=await M.getToken(msg,{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
- M.onMessage(msg,pl=>{const n=pl.notification||{};toast((n.title||'New notice')+(n.body?': '+n.body:''))});
+ M.onMessage(msg,pl=>{const n=pl.notification||pl.data||{};notifyBar(n.title||'New notice',n.body||'');toast((n.title||'New notice')+(n.body?': '+n.body:''))});
  if(!tok)return 'notoken';
  if(WORKER_ON){
   if(!myEn)return 'noen';
