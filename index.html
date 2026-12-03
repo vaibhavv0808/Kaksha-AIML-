@@ -53,7 +53,7 @@ body label{letter-spacing:.04em}
 .sw{background:none;border:0;color:#fff;opacity:.85;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;padding:0;margin-top:6px}
 .bp{padding:14px 16px 16px}
 .sr{margin-bottom:11px}.srh{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600}.srh i{font-style:normal;color:#8b8fa8;font-weight:500;font-size:11px}.srh .g{color:#059669}.srh .r{color:#e11d48}
-.bar{height:6px;border-radius:99px;background:#eef0f7;margin-top:5px;overflow:hidden}.bar div{height:100%;border-radius:99px}.bg-g{background:linear-gradient(90deg,#34d399,#10b981)}.bg-r{background:linear-gradient(90deg,#fb7185,#f43f5e)}
+.bar{height:6px;border-radius:99px;background:#eef0f7;margin-top:5px;overflow:hidden}.bar div{height:100%;border-radius:99px}.bg-g{background:linear-gradient(90deg,#34d399,#10b981)}.bg-r{background:linear-gradient(90deg,#fb7185,#f43f5e)}.bg-y{background:linear-gradient(90deg,#fde047,#f59e0b)}.bg-d{background:linear-gradient(90deg,#b91c1c,#7f1d1d)}
 details.rc summary{cursor:pointer;font-size:12px;font-weight:700;color:#4f46e5;list-style:none;margin-top:4px}details.rc summary::-webkit-details-marker{display:none}
 .rr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0f1fa;font-size:12px}.rr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mut{font-size:12px;color:#8b8fa8}
@@ -91,10 +91,16 @@ button.rq{cursor:pointer}button.rq:active{transform:scale(.97)}
 .dp span{display:block;font-size:9px;font-weight:600;opacity:.75;margin-top:2px;text-transform:uppercase}
 .dp.P{background:#d1fae5;color:#047857}.dp.A{background:#ffe4e6;color:#be123c;border-color:#fecdd3}.dp.POD{background:#fef3c7;color:#b45309}.dp.H{background:#eef0f7;color:#8b8fa8}
 button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transform:scale(.94)}
+.dp.sel{outline:2.5px solid #4f46e5;outline-offset:1px}.dp.pd{box-shadow:inset 0 0 0 2px #f59e0b}
+.sbar{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e6e9f8;box-shadow:0 -10px 22px -16px rgba(30,27,75,.45)}
+.sbar .sbl{font-size:12.5px;font-weight:700;color:#1e1b4b;white-space:nowrap}.sbar span.fx{flex:1}
+.sbar button{height:38px;min-width:46px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid #e0e4f4;background:#fff;color:#6b6f93;font-family:inherit}
+.sbar .bP.on{background:#10b981;border-color:#10b981;color:#fff}.sbar .bA.on{background:#f43f5e;border-color:#f43f5e;color:#fff}
+.sbar .bS{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff}
 .tgr{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #f0f1fa}
 .tn{width:22px;text-align:right;font-size:11px;color:#8b8fa8;flex:none}
 .tnm{font-size:13px;font-weight:600;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsb{font-size:10.5px;color:#8b8fa8}
-.tpc{width:78px;flex:none;text-align:right}.tpc b{font-size:14px}.tpc b.g{color:#059669}.tpc b.r{color:#e11d48}
+.tpc{width:78px;flex:none;text-align:right}.tpc b{font-size:14px}.tpc b.g{color:#059669}.tpc b.r{color:#e11d48}.tpc b.y{color:#b45309}.tpc b.d{color:#7f1d1d}
 .tgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tgs div{background:#f4f5ff;border-radius:14px;padding:9px 4px;text-align:center;font-size:10px;font-weight:700;color:#6b6f93;text-transform:uppercase}.tgs b{display:block;font-size:19px;color:#1e1b4b}
 .tgb{border:1px solid #e0e4f4;background:#f4f5ff;color:#4338ca;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .mh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#1e1b4b;margin:12px 0 6px}.mh span{font-weight:600;color:#8b8fa8;font-size:11px}
@@ -681,6 +687,7 @@ function loginHtml(){
  return `<div class="cd lg"><div class="flex items-center gap-3"><span class="ib">🎓</span><div><h2>Welcome to Kaksha</h2><p class="mut" style="margin:2px 0 0">Enter your enrollment number to see your attendance. Your class is detected automatically and saved on this phone.</p></div></div><div class="flex gap-2" style="margin-top:14px"><input id="enIn" placeholder="e.g. 0537AL251076" onkeydown="if(event.key==='Enter')stuLogin()" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm uppercase outline-none focus:border-indigo-600"><button onclick="stuLogin()" class="px-5 py-2.5 rounded-xl bg-indigo-800 text-white text-sm font-bold">Continue</button></div></div>`;
 }
 const ring=(p,c)=>{const r=28,L=2*Math.PI*r;return `<svg viewBox="0 0 72 72" width="72" height="72" style="flex:none"><circle cx="36" cy="36" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L*p/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${p}%</text></svg>`};
+const pcT=p=>p>=75?'#059669':p>=60?'#b45309':p>=50?'#e11d48':'#7f1d1d',pcR=p=>p>=75?'#6ee7b7':p>=60?'#fde047':p>=50?'#fda4af':'#b91c1c',pcK=p=>p==null?'':p>=75?'g':p>=60?'y':p>=50?'r':'d';
 let stuMon='all';
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -705,7 +712,7 @@ function heroHtml(me){
  const td=(M?M.docs:[]).find(x=>x.date===todayStr()&&(x.hol||!x.g||x.g.includes(me.g))),ts=td&&!td.hol?((td.rec||{})[me.en]||'P'):null;
  const tst=!M?'<span class="bd0">…</span>':!td?(autoHol(todayStr())?'<span class="bd0">Holiday</span>':'<span class="bd0">Not marked yet</span>'):td.hol?'<span class="bd0">Holiday</span>':ts==='P'?'<span class="bd1">✅ Present</span>':ts==='A'?'<span class="bd2">❌ Absent</span>':'<span class="bd3">🟡 POD</span>';
  const absT=ts==='A'?reqBtn(me,td.date,TG):'';
- let rg=ring(all.pct==null?0:all.pct,(all.pct||0)>=75?'#6ee7b7':'#fda4af');if(all.pct==null)rg=rg.replace('>0%<','>–<');
+ let rg=ring(all.pct==null?0:all.pct,pcR(all.pct||0));if(all.pct==null)rg=rg.replace('>0%<','>–<');
  const days=mine.filter(x=>mon==='all'||x.date.startsWith(mon)).sort((a,b)=>a.date.localeCompare(b.date));
  const absL=days.filter(x=>!x.hol&&((x.rec||{})[me.en]||'P')==='A').sort((a,b)=>b.date.localeCompare(a.date));
  const body=!MYST||MYST==='loading'?'<p class="mut">Loading your TG attendance…</p>':MYST.err?'<p class="mut" style="color:#e11d48">Could not load attendance: '+esc(MYST.err)+'</p>'
@@ -717,7 +724,7 @@ function heroHtml(me){
  return `<div class="cd"><div class="hero"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="lb">MY TG ATTENDANCE</div><div class="nm">${esc(me.name.toLowerCase())}</div><div class="sub">${esc(me.en)} • Roll ${me.sno} • Group ${me.g}</div><button onclick="stuSwitch()" class="sw">Switch roll no.</button></div>${rg}</div>
  <div class="hs"><div><b>${all.p}</b>Present</div><div><b>${all.a}</b>Absent</div><div><b>${all.d}</b>POD</div></div>
  <div class="td"><span>Today • TG</span><span style="display:flex;gap:6px;align-items:center;flex:none">${tst}${absT}</span></div></div>
- <div class="bp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1e1b4b;font-size:13px">TG attendance log</b><span class="mut">${cm.t?`${cm.p+cm.d} of ${cm.t} days • <b style="color:${cm.pct>=75?'#059669':'#e11d48'}">${cm.pct}%</b>`:''}</span></div>${body}
+ <div class="bp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1e1b4b;font-size:13px">TG attendance log</b><span class="mut">${cm.t?`${cm.p+cm.d} of ${cm.t} days • <b style="color:${pcT(cm.pct)}">${cm.pct}%</b>`:''}</span></div>${body}
  <div class="mut" style="margin-top:6px;display:flex;justify-content:space-between"><span>POD counted as present</span><button onclick="loadMyStats(true)" style="background:none;border:0;padding:0;cursor:pointer;color:#8b8fa8">↻ Refresh</button></div></div></div>`;
 }
 
@@ -978,29 +985,40 @@ async function tgSetOne(date,en,val){
  if(sheet){up.man=1;if(x&&x.g&&!x.g.includes(2))up.g=[...x.g,2].sort();else if(!(x&&x.rec))up.g=[2]}
  if(x)await updateDoc(ref,up);else await setDoc(ref,{date,cls,...up});
 }
-let stuBusy=false;
-async function stuTgl(date){
- const s=S.find(x=>x.sno===tgStu),x=tgDoc(date);if(!admin||!CONFIGURED||!s||!x||stuBusy)return;
- if(x.hol)return toast('This date is a holiday');
- const val=((x.rec||{})[s.en]||'P')==='A'?'P':'A';stuBusy=true;
- try{await tgSetOne(date,s.en,val);stKey='';toast(dShort(date)+': '+s.name.toLowerCase()+' is now '+(val==='A'?'Absent':'Present'));await loadTgAll();if(!dirty&&$('dt').value===date)loadRec()}
- catch(e){toast('Failed: '+(e.code||e.message))}
- stuBusy=false;
+/* Student page: tap a day -> choose P or A -> Save. Changes stay pending (orange outline) until Save is pressed. */
+let stuBusy=false,stuSel=null,stuPend={};
+const stuAct=(s,d)=>{const x=tgDoc(d);return x?((x.rec||{})[s.en]||'P'):'P'};
+function stuTap(d){stuSel=stuSel===d?null:d;drawStu()}
+function stuPick(v){
+ const s=S.find(x=>x.sno===tgStu);if(!s||!stuSel)return;
+ if(v===stuAct(s,stuSel))delete stuPend[stuSel];else stuPend[stuSel]=v;drawStu();
 }
-function openStu(sno){tgStu=sno;drawStu();$('stuM').classList.remove('hidden');$('stuM').classList.add('flex')}
-function closeStu(){tgStu=null;$('stuM').classList.add('hidden');$('stuM').classList.remove('flex')}
+async function stuSave(){
+ const s=S.find(x=>x.sno===tgStu),list=Object.entries(stuPend);if(!admin||!CONFIGURED||!s||!list.length||stuBusy)return;
+ stuBusy=true;let ok=0;
+ try{for(const [d,v] of list){await tgSetOne(d,s.en,v);delete stuPend[d];ok++}
+  toast('Saved '+ok+' change'+(ok===1?'':'s')+' for '+s.name.toLowerCase())}
+ catch(e){toast('Saved '+ok+' of '+list.length+', then failed: '+(e.code||e.message))}
+ stuBusy=false;stuSel=null;stKey='';await loadTgAll();if(!dirty)loadRec();
+}
+function openStu(sno){tgStu=sno;stuSel=null;stuPend={};drawStu();$('stuM').classList.remove('hidden');$('stuM').classList.add('flex')}
+function closeStu(){
+ if(Object.keys(stuPend).length&&!confirm('You have unsaved changes for this student. Discard them?'))return;
+ tgStu=null;stuSel=null;stuPend={};$('stuM').classList.add('hidden');$('stuM').classList.remove('flex')}
 function drawStu(){
  const s=S.find(x=>x.sno===tgStu);if(!s||!TGALL)return;
- const docs=TGALL.filter(x=>!x.hol&&(!x.g||x.g.includes(s.g))),c=tgCalc(TGALL,s.en,s.g,'all'),st=x=>x.hol?'H':(x.rec||{})[s.en]||'P';
- let rg=ring(c.pct==null?0:c.pct,(c.pct||0)>=75?'#6ee7b7':'#fda4af');if(c.pct==null)rg=rg.replace('>0%<','>–<');
+ const docs=TGALL.filter(x=>!x.hol&&(!x.g||x.g.includes(s.g))),c=tgCalc(TGALL,s.en,s.g,'all'),st=x=>stuPend[x.date]||(x.rec||{})[s.en]||'P';
+ let rg=ring(c.pct==null?0:c.pct,pcR(c.pct||0));if(c.pct==null)rg=rg.replace('>0%<','>–<');
  const months=[...new Set(docs.map(x=>x.date.slice(0,7)))].sort();
  const body=months.length?months.map(m=>{const mc=tgCalc(TGALL,s.en,s.g,m);
-  return `<div class="mh"><b>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><span>${mc.t?`${mc.p+mc.d} of ${mc.t} days • <b style="color:${mc.pct>=75?'#059669':'#e11d48'}">${mc.pct}%</b>`:'Holiday'}</span></div><div class="dpg">${docs.filter(x=>x.date.startsWith(m)).map(x=>`<button onclick="stuTgl('${x.date}')" class="dp ${st(x)}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></button>`).join('')}</div>`}).join('')
+  return `<div class="mh"><b>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><span>${mc.t?`${mc.p+mc.d} of ${mc.t} days • <b style="color:${pcT(mc.pct)}">${mc.pct}%</b>`:''}</span></div><div class="dpg">${docs.filter(x=>x.date.startsWith(m)).map(x=>`<button onclick="stuTap('${x.date}')" class="dp ${st(x)}${x.date===stuSel?' sel':''}${stuPend[x.date]?' pd':''}">${+x.date.slice(8)}<span>${wkd(x.date)}</span></button>`).join('')}</div>`}).join('')
   :'<p class="mut">No TG attendance has been marked for this student\'s group yet.</p>';
+ const n=Object.keys(stuPend).length,cur=stuSel?(stuPend[stuSel]||stuAct(s,stuSel)):'';
+ const bar=stuSel||n?`<div class="sbar">${stuSel?`<span class="sbl">${dShort(stuSel)} • ${wkd(stuSel)}</span><button onclick="stuPick('P')" class="bP ${cur==='P'?'on':''}">P</button><button onclick="stuPick('A')" class="bA ${cur==='A'?'on':''}">A</button>`:`<span class="sbl">${n} unsaved</span>`}<span class="fx"></span>${n?`<button onclick="stuSave()" class="bS">💾 Save${n>1?' ('+n+')':''}</button>`:''}</div>`:'';
  $('stuMB').innerHTML=`<div class="hero"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="lb">TG ATTENDANCE</div><div class="nm">${esc(s.name.toLowerCase())}</div><div class="sub">${esc(s.en)} • Roll ${s.sno} • Group ${s.g}</div></div>${rg}</div>
  <div class="hs"><div><b>${c.p}</b>Present</div><div><b>${c.a}</b>Absent</div><div><b>${c.d}</b>POD</div></div></div>
- <div class="bp"><p class="mut">Tap a day to switch it between Present and Absent. It saves at once.</p>${body}<div class="mut" style="display:flex;gap:12px;margin-top:8px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span></div>
- <button onclick="closeStu()" class="tgb" style="width:100%;margin-top:12px">Close</button></div>`;
+ <div class="bp"><p class="mut">Tap a day, choose P or A, then press Save.</p>${body}<div class="mut" style="display:flex;gap:12px;margin-top:8px"><span style="color:#047857">● Present</span><span style="color:#be123c">● Absent</span><span style="color:#b45309">● POD</span></div>
+ <button onclick="closeStu()" class="tgb" style="width:100%;margin-top:12px">Close</button></div>${bar}`;
 }
 async function loadTgAll(){
  if(!CONFIGURED||!admin)return;
@@ -1013,10 +1031,10 @@ function renderTgBox(){
  const el=$('tgBox');if(!el)return;
  if(!TGALL){el.innerHTML='<div class="em">Loading TG attendance…</div>';return}
  const months=[...new Set(TGALL.map(x=>x.date.slice(0,7)))].sort(),R=tgRows().filter(r=>r.c.pct!=null);
- const avg=R.length?Math.round(R.reduce((a,r)=>a+r.c.pct,0)/R.length):null,low=R.filter(r=>r.c.pct<75).length;
+ const avg=R.length?Math.round(R.reduce((a,r)=>a+r.c.pct,0)/R.length):null,low=R.filter(r=>r.c.pct<60).length,mid=R.filter(r=>r.c.pct>=60&&r.c.pct<75).length;
  const ch=(on,fn,t)=>`<button onclick="${fn}" class="dc ${on?'on':''}">${t}</button>`;
  el.innerHTML=`<div class="flex items-center gap-2"><span class="ib">📊</span><div class="min-w-0 flex-1"><div class="text-sm font-bold text-indigo-900">TG attendance • ${esc(className())}</div><div class="mut">${TGALL.filter(x=>!x.hol).length} TG days recorded${TGALL.some(x=>x.hol)?' • '+TGALL.filter(x=>x.hol).length+' holiday(s)':''}</div></div><button onclick="loadTgAll()" class="tgb">↻</button></div>
- <div class="tgs"><div><b>${avg==null?'–':avg+'%'}</b>Average</div><div><b>${R.length}</b>With data</div><div><b style="color:${low?'#e11d48':'#1e1b4b'}">${low}</b>Below 75%</div></div>
+ <div class="tgs"><div><b>${avg==null?'–':avg+'%'}</b>Average</div><div><b style="color:${mid?'#b45309':'#1e1b4b'}">${mid}</b>60 – 74%</div><div><b style="color:${low?'#e11d48':'#1e1b4b'}">${low}</b>Below 60%</div></div>
  <div class="dcs" style="padding:0">${ch(tgMon==='all',"tgSetMon('all')",'All months')}${months.map(m=>ch(tgMon===m,`tgSetMon('${m}')`,MN[+m.slice(5)-1])).join('')}</div>
  <div class="dcs" style="padding:0">${ch(!tgGrp,'tgSetGrp(0)','All groups')}${ch(tgGrp===1,'tgSetGrp(1)','Group 1')}${ch(tgGrp===2,'tgSetGrp(2)','Group 2')}${ch(tgSort==='low','tgToggleSort()','Lowest first')}</div>
  <div class="flex gap-2"><input value="${esc(tgQ)}" oninput="tgSearch(this.value)" placeholder="Search student" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none"><button onclick="xlsTg()" class="tgb">⬇ Excel</button></div>
@@ -1027,7 +1045,7 @@ function renderTgList(){
  const L=$('tgList');if(!L||!TGALL)return;
  const q=tgQ.trim().toLowerCase();let R=tgRows().filter(r=>!q||r.s.name.toLowerCase().includes(q)||r.s.en.toLowerCase().includes(q));
  if(tgSort==='low')R=R.sort((a,b)=>(a.c.pct==null)-(b.c.pct==null)||(a.c.pct-b.c.pct)||a.s.sno-b.s.sno);
- L.innerHTML=R.map(({s,c})=>`<div class="tgr" onclick="openStu(${s.sno})"><span class="tn">${s.sno}</span><div class="min-w-0 flex-1"><div class="tnm">${esc(s.name.toLowerCase())}</div><div class="tsb">${esc(s.en)} • G${s.g} • ${c.t?`${c.p+c.d}/${c.t} days`:'no TG records'}</div></div><div class="tpc"><b class="${c.pct==null?'':c.pct>=75?'g':'r'}">${c.pct==null?'–':c.pct+'%'}</b><div class="bar"><div class="${(c.pct||0)>=75?'bg-g':'bg-r'}" style="width:${c.pct||0}%"></div></div></div></div>`).join('')||'<div class="em">No students found.</div>';
+ L.innerHTML=R.map(({s,c})=>`<div class="tgr" onclick="openStu(${s.sno})"><span class="tn">${s.sno}</span><div class="min-w-0 flex-1"><div class="tnm">${esc(s.name.toLowerCase())}</div><div class="tsb">${esc(s.en)} • G${s.g} • ${c.t?`${c.p+c.d}/${c.t} days`:'no TG records'}</div></div><div class="tpc"><b class="${pcK(c.pct)}">${c.pct==null?'–':c.pct+'%'}</b><div class="bar"><div class="bg-${pcK(c.pct||0)}" style="width:${c.pct||0}%"></div></div></div></div>`).join('')||'<div class="em">No students found.</div>';
 }
 function tgSetMon(m){tgMon=m;renderTgBox()}
 function tgSetGrp(g){tgGrp=g;renderTgBox()}
@@ -1129,7 +1147,7 @@ function iconify(root){
   while((m=EMRE.exec(s))){f.append(s.slice(last,m.index));const b=document.createElement('span');b.innerHTML=ic(EMO[m[1]]);f.append(b.firstChild);last=m.index+m[0].length}
   f.append(s.slice(last));t.replaceWith(f)})}
 
-Object.assign(window,{stuTgl,toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
+Object.assign(window,{stuTap,stuPick,stuSave,toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
 if(myEn&&!S.some(s=>s.en===myEn)&&!hashCls()){const c=CLASSES.find(c=>seedFor(c.id).some(s=>s.en===myEn));if(c)switchClass(c.id)}
 fillClassSel();tabs();filters();chrome();loadRec();initFirebase();
 iconify(document.body);
