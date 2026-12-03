@@ -945,7 +945,7 @@ function renderTgBox(){
  <div class="dcs" style="padding:0">${ch(tgMon==='all',"tgSetMon('all')",'All months')}${months.map(m=>ch(tgMon===m,`tgSetMon('${m}')`,MN[+m.slice(5)-1])).join('')}</div>
  <div class="dcs" style="padding:0">${ch(!tgGrp,'tgSetGrp(0)','All groups')}${ch(tgGrp===1,'tgSetGrp(1)','Group 1')}${ch(tgGrp===2,'tgSetGrp(2)','Group 2')}${ch(tgSort==='low','tgToggleSort()','Lowest first')}</div>
  <div class="flex gap-2"><input value="${esc(tgQ)}" oninput="tgSearch(this.value)" placeholder="Search student" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none"><button onclick="xlsTg()" class="tgb">⬇ Excel</button></div>
- ${isDef()?`<button onclick="importTG()" class="tgb" style="width:100%;text-align:left">📥 Import Sep–Nov TG sheets into Group 2 (one-time)</button>`:''}
+ ${isDef()?`<button onclick="importTG()" class="tgb" style="width:100%;text-align:left">📥 Replace Group 2 TG data with the Sep–Nov sheets</button>`:''}
  <div id="tgList"></div><p class="mut">Percent = (Present + POD) ÷ TG days. A student is counted only for TG days that were marked for their group.</p>`;
  renderTgList();
 }
@@ -972,22 +972,39 @@ async function xlsTg(){
 }
 async function importTG(){
  if(!admin||!CONFIGURED||!isDef())return toast('Open AIML Set-B as admin to import');
- let done=null;try{const f=await getDoc(doc(db,'config','imports'));done=f.exists()?f.data().tg1:null}catch(e){}
- const msg=done?'These TG sheets were already imported on '+new Date(done).toLocaleString('en-IN')+'.\nImport again and overwrite the Group 2 entries for those days?'
-  :'Import the Sep, Oct and Nov TG sheets ('+TGSHEET.dates.length+' days) for Set-B Group 2 ('+Object.keys(TGSHEET.rows).length+' students)?\nOnly Group 2 entries on those days are written. Group 1 and lecture attendance are not touched.';
+ const dset=new Set(TGSHEET.dates),stu={};S.forEach(s=>stu[s.en]=s);
+ let tgs,ats;
+ try{[tgs,ats]=await Promise.all([getDocs(tgC()),getDocs(attC())])}catch(e){return toast('Could not read the old data: '+(e.code||e.message))}
+ const tmap={};tgs.docs.forEach(d=>{const x=d.data();tmap[x.date||d.id]=x});
+ const g1only=x=>Array.isArray(x.g)&&x.g.length===1&&x.g[0]===1;
+ const oldTg=tgs.docs.filter(d=>{const x=d.data();return !dset.has(x.date||d.id)&&!g1only(x)});
+ const oldLec=ats.docs.filter(d=>dset.has(d.data().date));
+ const smp=oldTg.slice(0,6).map(d=>d.data().date||d.id).sort().join(', ');
+ const msg='Replace the TG data with the Sep, Oct and Nov sheets?\n\n'
+  +'• '+TGSHEET.dates.length+' dates are written exactly as in the sheets ('+Object.keys(TGSHEET.rows).length+' students of Group 2). Old Group 2 values on those dates are overwritten.\n'
+  +'• '+oldTg.length+' other TG day(s) with old Group 2 data are cleaned'+(oldTg.length?' ('+smp+(oldTg.length>6?', …':'')+')':'')+'.\n'
+  +'• '+oldLec.length+' old lecture record(s) on the sheet dates are deleted, so every lecture follows the TG sheet.\n\n'
+  +'Group 1 TG data is kept. This cannot be undone.';
  if(!confirm(msg))return;
- const stu={};S.forEach(s=>stu[s.en]=s);let ok=0;
+ let ok=0;const total=TGSHEET.dates.length+oldTg.length+oldLec.length;
  try{
   for(let i=0;i<TGSHEET.dates.length;i++){
-   const dt=TGSHEET.dates[i];toast('Importing '+(i+1)+' / '+TGSHEET.dates.length+'…');
-   const ref=tgRef(dt),old=await getDoc(ref),od=old.exists()?old.data():null,rec={...((od&&od.rec)||{})};
-   Object.keys(TGSHEET.rows).forEach(k=>{const en='0537AL25'+k;if(!stu[en])return;if(TGSHEET.rows[k][i]==='A')rec[en]='A';else delete rec[en]});
-   if(od)await updateDoc(ref,{rec,updatedAt:Date.now(),...(od.g&&!od.g.includes(2)?{g:[...od.g,2]}:{})});else await setDoc(ref,{date:dt,cls,rec,g:[2],updatedAt:Date.now(),src:'sheet'});
-   ok++;
+   const dt=TGSHEET.dates[i],od=tmap[dt],keep={},sheet={};
+   toast('Writing '+(ok+1)+' / '+total+'…');
+   Object.entries((od&&od.rec)||{}).forEach(([en,st])=>{if(stu[en]&&stu[en].g===1)keep[en]=st});
+   Object.keys(TGSHEET.rows).forEach(k=>{const en='0537AL25'+k;if(stu[en]&&TGSHEET.rows[k][i]==='A')sheet[en]='A'});
+   const g=od?(od.g?[...new Set([...od.g,2])].sort():[1,2]):[2];
+   await setDoc(tgRef(dt),{date:dt,cls,rec:{...keep,...sheet},g,src:'sheet',updatedAt:Date.now()});ok++;
   }
+  for(const d of oldTg){
+   const x=d.data(),rec={};Object.entries(x.rec||{}).forEach(([en,st])=>{if(stu[en]&&stu[en].g===1)rec[en]=st});
+   await updateDoc(tgRef(x.date||d.id),{rec,g:[1],updatedAt:Date.now()});ok++;
+  }
+  for(const d of oldLec){await deleteDoc(doc(db,'attendance',d.id));ok++}
   await setDoc(doc(db,'config','imports'),{tg1:Date.now()},{merge:true});
-  toast('Imported '+ok+' TG days for '+Object.keys(TGSHEET.rows).length+' students');loadTgAll();
- }catch(e){toast('Import stopped after '+ok+' days: '+(e.code||e.message)+'. You can run it again safely.')}
+  stKey='';loadTgAll();if(!dirty)loadRec();
+  toast('Done: '+TGSHEET.dates.length+' dates written, '+oldTg.length+' old TG day(s) cleaned, '+oldLec.length+' old lecture record(s) deleted');
+ }catch(e){toast('Stopped after '+ok+' of '+total+': '+(e.code||e.message)+'. You can run it again safely.')}
 }
 setInterval(()=>loadMyStats(true),300000);
 
