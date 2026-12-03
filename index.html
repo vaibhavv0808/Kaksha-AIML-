@@ -60,6 +60,17 @@ details.rc summary{cursor:pointer;font-size:12px;font-weight:700;color:#4f46e5;l
 .nt{padding:13px 16px;border-top:1px solid #f0f1fa}.nh{display:flex;align-items:center;gap:8px}.tg{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .nt-a{background:#eef0ff;color:#4338ca}.nt-b{background:#e0f7fa;color:#0e7490}.nt-c{background:#f5ebff;color:#7e22ce}
 .tm{font-size:11px;color:#8b8fa8;flex:1}.dl{border:1px solid #fecdd3;background:#fff1f2;color:#e11d48;border-radius:10px;padding:4px 8px}
+.by{font-size:11px;font-weight:700;color:#4338ca;margin-top:8px}
+.rb{background:#eef0ff;color:#4338ca;font-size:12px;font-weight:700;text-align:center;padding:7px 12px}
+.lkc{margin-top:8px;border:1px solid #e6e9f8;background:#f8f9ff;border-radius:16px;padding:10px 12px;font-size:12px}
+.lkc.lkw{background:#fffbeb;border-color:#fde68a;color:#b45309;font-weight:600}
+.lkh{font-weight:700;color:#1e1b4b}.lkh span{display:block;font-weight:500;font-size:11px;color:#8b8fa8;margin-top:1px}
+.lkb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.lkb button{border:1.5px solid #e0e4f4;background:#fff;border-radius:12px;padding:7px 4px;font-size:12px;font-weight:700;color:#4338ca;cursor:pointer;font-family:inherit}
+.lkb button i{display:block;font-style:normal;font-size:10px;font-weight:500;color:#8b8fa8}
+.lkb button.on{background:#4f46e5;border-color:#4f46e5;color:#fff}.lkb button.on i{color:#e0e7ff}
+.lkl{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:#6b6f93}
+.lkl button{border:1px solid #e0e4f4;background:#fff;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;color:#4338ca;cursor:pointer;font-family:inherit}
 .tt{font-size:14px;font-weight:700;margin-top:7px;color:#1e1b4b}.nbd{font-size:12.5px;color:#55587a;margin-top:2px;white-space:pre-line}
 .lk{display:inline-flex;align-items:center;gap:4px;margin-top:9px;padding:6px 12px;border-radius:12px;background:#eef0ff;color:#4338ca;font-size:12px;font-weight:700;text-decoration:none}
 .em{padding:24px;text-align:center;font-size:12px;color:#9a9db5}
@@ -117,6 +128,7 @@ button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transfo
 <div id="hdrBtns" class="flex gap-1.5 flex-wrap"></div>
 </div></header>
 
+<div id="roleBar" class="rb hidden"></div>
 <div id="cfgWarn" class="hidden bg-rose-100 text-rose-800 text-xs font-semibold px-3 py-2 text-center">⚠️ Firebase config is not filled in. Running in demo mode (nothing is saved online).</div>
 
 <main class="flex-1 min-w-0 max-w-4xl w-full mx-auto px-2.5 py-3 space-y-3">
@@ -145,7 +157,7 @@ button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transfo
 <div><label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Date</label>
 <input type="date" id="dt" class="w-full px-3 py-2 rounded-lg bg-stone-50 border border-stone-300 text-sm font-medium outline-none focus:border-indigo-600"></div>
 </div>
-<div id="status" class="text-[11px] font-semibold"></div>
+<div id="status" class="text-[11px] font-semibold"></div><div id="lockBox"></div>
 </section>
 <section class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-3 space-y-3">
 <div><label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Class</label>
@@ -223,7 +235,7 @@ button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transfo
 <h3 class="font-bold text-sm text-indigo-900">Admin Login</h3>
 <input id="emIn" type="email" autocomplete="username" placeholder="Admin email" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none focus:border-indigo-600">
 <input id="pwIn" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none focus:border-indigo-600">
-<input id="codeIn" autocomplete="off" placeholder="Class code" onkeydown="if(event.key==='Enter')doLogin()" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm uppercase outline-none focus:border-indigo-600">
+<input id="codeIn" autocomplete="off" placeholder="Class code or TG code" onkeydown="if(event.key==='Enter')doLogin()" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm uppercase outline-none focus:border-indigo-600">
 <div class="flex gap-2 justify-end">
 <button onclick="closePin()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700">Cancel</button>
 <button onclick="doLogin()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-700 text-white">Login</button>
@@ -245,7 +257,7 @@ button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transfo
 <div id="nm" class="fixed inset-0 z-50 hidden bg-indigo-950/60 items-center justify-center p-3">
 <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
 <div class="px-4 py-3 border-b border-indigo-100 flex items-center justify-between">
-<div><h3 class="font-bold text-sm text-indigo-900">Copy Names</h3><p class="text-[11px] text-stone-500">Choose a status first</p></div>
+<div><h3 class="font-bold text-sm text-indigo-900">Copy names / Excel</h3><p class="text-[11px] text-stone-500">Choose a status for names, or copy the whole day for Excel</p></div>
 <button onclick="closeNames()" class="w-8 h-8 rounded-lg bg-stone-100 text-stone-600">✕</button>
 </div>
 <div class="p-3 space-y-3 overflow-auto flex-1">
@@ -256,6 +268,8 @@ button.dp{cursor:pointer;font-family:inherit;width:100%}button.dp:active{transfo
 </div>
 <div id="nmList" class="rounded-xl border border-stone-200 bg-stone-50 p-3 text-[13px] leading-relaxed min-h-[120px] whitespace-pre-line"></div>
 <button onclick="copyNames()" class="w-full py-2.5 rounded-lg text-sm font-bold bg-indigo-700 text-white hover:bg-indigo-800">📋 Copy All</button>
+<div class="pt-3 border-t border-stone-200"><p class="text-[11px] font-bold text-stone-500 uppercase">Copy for Excel</p><p id="xlSub" class="text-[11px] text-stone-500 mb-2"></p>
+<div class="grid grid-cols-2 gap-2"><button onclick="copyXl('pa')" class="py-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">P / A only</button><button onclick="copyXl('full')" class="py-2.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300">Roll, Enrollment, Name, P / A</button></div></div>
 </div></div></div>
 <div id="stuM" class="fixed inset-0 z-50 hidden bg-indigo-950/60 items-end sm:items-center justify-center sm:p-3" onclick="if(event.target===this)closeStu()"><div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl max-h-[88vh] overflow-auto" id="stuMB"></div></div>
 <script type="module">
@@ -301,10 +315,25 @@ const defaultStudents=()=>RAW.split('|').map((x,i)=>{const [n,e]=x.split(':');re
 const SETA_ID='seta';
 const CLASSES=[{id:SETA_ID,name:'AIML Set-A'},{id:DEFAULT_ID,name:DEFAULT_NAME}];
 /* Class codes: type the code at login to choose which class you can edit (same Firebase email/password for both). */
-const CODES={'0537AL70A':'seta','0537AL71B':'default'};
-let loginCls=null;
-const savedCls=()=>{try{return localStorage.getItem('kaksha-mycls')}catch(e){return null}};
-let myCls=null;
+/* CR codes open the whole class. TG codes open only that teacher guardian's group (TG panel). */
+const CODES={'0537AL70A':{cls:'seta',role:'cr'},'0537AL71B':{cls:'default',role:'cr'},
+ '0537ALBKB':{cls:'default',role:'tg',g:2,name:'Khushboo Bharadwaj'},'0537ALBNS':{cls:'default',role:'tg',g:1,name:'Nishikant'},
+ '0537ALAKS':{cls:'seta',role:'tg',g:2,name:'Kaushal Sharma'},'0537ALAVR':{cls:'seta',role:'tg',g:1,name:'Vandana Rai'}};
+let loginCode=null;
+const savedCode=()=>{try{const k=localStorage.getItem('kaksha-code');if(k)return k;const o=localStorage.getItem('kaksha-mycls');return o==='seta'?'0537AL70A':o==='default'?'0537AL71B':null}catch(e){return null}};
+let myCls=null,myRole='cr',myG=0,myName='',LOCKS={};
+const isTGr=()=>admin&&myRole==='tg';
+const VS=()=>isTGr()?S.filter(s=>s.g===myG):S;
+const tgName=g=>{const e=Object.values(CODES).find(e=>e.role==='tg'&&e.cls===cls&&e.g===g);return e?e.name:'TG'};
+/* Attendance locks, set by a TG for their own group: a day 'YYYY-MM-DD', a week 'W'+its Monday, or a month 'YYYY-MM'. Stored in the class document. While locked, the CR cannot change that group's attendance. */
+const fmtD=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const addDays=(d,n)=>{const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return fmtD(t)};
+const wkMon=d=>addDays(d,-((new Date(d+'T00:00:00').getDay()+6)%7));
+const lockKeys=d=>[d,'W'+wkMon(d),d.slice(0,7)];
+const isLk=(g,d)=>!!d&&(LOCKS[g]||[]).some(k=>lockKeys(d).includes(k));
+const crLk=(g,d)=>admin&&myRole!=='tg'&&isLk(g,d);
+const lkd=s=>crLk(s.g,$('dt').value);
+const LKMSG='Locked by the TG. Only the TG can change this.';
 let regDefLecs=null,LECS=BUILTIN_LECS;
 const hashCls=()=>decodeURIComponent(location.hash.replace(/^#/,''));
 let cls=hashCls()||(()=>{try{return localStorage.getItem('kaksha-cls')}catch(e){return null}})()||DEFAULT_ID;
@@ -335,8 +364,8 @@ async function initFirebase(){
   listenRegistry();listenStudents();
   if('Notification' in window&&Notification.permission==='granted')setupPush().catch(()=>{});
   onAuthStateChanged(auth,u=>{
-   const c=loginCls||savedCls();
-   myCls=u&&Object.values(CODES).includes(c)?c:null;
+   const e=CODES[loginCode||savedCode()]||null;
+   myCls=u&&e?e.cls:null;myRole=e?e.role:'cr';myG=(e&&e.g)||0;myName=(e&&e.name)||'';
    if(u&&!myCls){signOut(auth);return}
    if(myCls&&myCls!==cls){switchClass(myCls);return}
    admin=(myCls===cls);chrome();loadRec()});
@@ -347,10 +376,12 @@ function fallbackDefault(){if(!isDef()){cls=DEFAULT_ID;S=defaultStudents();setLe
 /* ---------- header / buttons ---------- */
 const hb='px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/15 text-white hover:bg-white/25';
 function chrome(){
+ if(isTGr())mode='g'+myG;
+ const rbe=$('roleBar');rbe.classList.toggle('hidden',!isTGr());rbe.textContent=isTGr()?'TG panel • '+myName+' • '+className()+' • Group '+myG:'';
  if(admin){
   $('hdrBtns').innerHTML=`<button id="saveBtn" onclick="saveAtt()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-indigo-950">💾 Save</button><button onclick="doLogout()" class="${hb}">Logout</button>`;
   const tb='px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100';
-  $('admTools').innerHTML=`<button onclick="openSub()" class="${tb}">📚 Subjects</button><button onclick="openAdmin()" class="${tb}">👥 Students</button><button onclick="openNames()" class="${tb}">📝 Names</button><button id="holBtn" onclick="toggleHol()" class="${tb}">🗓 Mark holiday</button><button onclick="copyText()" class="${tb}">💬 Copy report</button><button onclick="openModal()" class="${tb}">🖼️ Image</button>`;
+  $('admTools').innerHTML=`${isTGr()?'':`<button onclick="openSub()" class="${tb}">📚 Subjects</button><button onclick="openAdmin()" class="${tb}">👥 Students</button>`}<button onclick="openNames()" class="${tb}">📝 Names / Excel</button>${isTGr()?'':`<button id="holBtn" onclick="toggleHol()" class="${tb}">🗓 Mark holiday</button>`}<button onclick="copyText()" class="${tb}">💬 Copy report</button><button onclick="openModal()" class="${tb}">🖼️ Image</button>`;
   $('botBtns').innerHTML=`<button onclick="saveAtt()" class="saveB px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 text-indigo-950">💾 Save</button><button onclick="openModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-800 text-white">🖼️</button>`;
  }else{
   $('hdrBtns').innerHTML=alertBtn()+(myCls?`<button onclick="switchClass('${myCls}')" class="${hb}">✏️ My class</button><button onclick="doLogout()" class="${hb}">Logout</button>`:`<button onclick="openPin()" class="${hb}">⚙️ Admin</button>`);
@@ -361,6 +392,7 @@ function chrome(){
  saveUi();upd();applyView();
 }
 function saveUi(){
+ lockUi();
  document.querySelectorAll('#saveBtn,.saveB').forEach(b=>{b.textContent=dirty?'💾 Save*':'💾 Saved';b.style.opacity=dirty?'1':'.7'});
  const st=$('status');
  const hbn=$('holBtn');if(hbn){const t=tgHol?'🗓 Remove holiday':'🗓 Mark holiday';if(hbn.dataset.t!==t){hbn.dataset.t=t;hbn.textContent=t}}
@@ -405,16 +437,17 @@ function listenRegistry(){
  },()=>{});
 }
 let unsubStu=null;
-function listenStudents(){listenNotices();listenCols();listenReqs();
+function listenStudents(){LOCKS={};listenNotices();listenCols();listenReqs();
  if(unsubStu){unsubStu();unsubStu=null}
  if(!CONFIGURED)return;
  unsubStu=onSnapshot(stuRef(),d=>{
   const x=d.exists()?d.data():{};
+  LOCKS=x.locks||{};
   const prev={};S.forEach(s=>prev[s.en]=s.st);
   if(Array.isArray(x.list)&&x.list.length)S=x.list.map(y=>({sno:y.sno,name:y.name,en:y.en,g:y.g,st:'P'}));
   else S=seedFor(cls);
   if(dirty)S.forEach(s=>s.st=prev[s.en]||'P');else calc();
-  upd();if(admin&&!$('adm').classList.contains('hidden'))renderAdm();
+  saveUi();upd();if(admin&&!$('adm').classList.contains('hidden'))renderAdm();
  },()=>{});
 }
 const docKey=()=>`${$('dt').value}_${$('lec').value}`;
@@ -454,6 +487,8 @@ async function saveAtt(){
   if(lid===TG){
    const rec={};S.forEach(s=>{if(s.st!=='P')rec[s.en]=s.st});
    const og=await getDoc(tgRef(dt)),sh=isDef()&&TGSHEET.dates.includes(dt);let gg=og.exists()?og.data().g:null;
+   const mg=isTGr()?myG:mode==='g1'?1:mode==='g2'?2:0,had=og.exists()&&og.data().rec;
+   if(mg){if(!had)gg=[mg];else if(gg&&!gg.includes(mg))gg=[...gg,mg].sort()}
    if(sh&&gg&&!gg.includes(2))gg=[...gg,2].sort();
    await setDoc(tgRef(dt),{date:dt,cls,rec,updatedAt:Date.now(),...(gg?{g:gg}:{}),...(sh?{man:1}:{})});tgRec=rec;tgExists=true;stKey='';
   }else if(LD.mode==='legacy'){
@@ -466,22 +501,43 @@ async function saveAtt(){
   recompute();toast(lid===TG?'✅ TG saved — applied to all lectures':'✅ Saved — everyone can see it now');
  }catch(e){toast('Save fail: '+(e.code||e.message))}
 }
-function resetTG(){if(!admin||$('lec').value===TG)return;LD={mode:'v2',ov:{},rec:{}};S.forEach(s=>s.st=tgRec[s.en]||'P');dirty=true;saveUi();upd();toast('Reset to TG — press Save')}
+function resetTG(){if(!admin||$('lec').value===TG)return;LD={mode:'v2',ov:{},rec:{}};S.forEach(s=>{if(!lkd(s))s.st=tgRec[s.en]||'P'});dirty=true;saveUi();upd();toast('Reset to TG — press Save')}
 async function persistStudents(){
  if(!CONFIGURED)return toast('Firebase is not configured');
  await setDoc(stuRef(),{list:S.map(({sno,name,en,g})=>({sno,name,en,g}))},{merge:true});
 }
 
 /* ---------- tabs / list ---------- */
-function tabs(){$('tabs').innerHTML=[['full',`Full (1-${S.length})`],['g1','Group 1'],['g2','Group 2']].map(([m,t])=>`<button onclick="setMode('${m}')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-xs font-bold ${m===mode?on:off}">${t}</button>`).join('')}
+const lockName=k=>k[0]==='W'?'Week of '+dShort(k.slice(1)):k.length===7?MN[+k.slice(5)-1]+' '+k.slice(0,4):dShort(k);
+let lockHtml='';
+function lockUi(){
+ const el=$('lockBox');if(!el)return;const d=$('dt').value;let o='';
+ if(admin&&CONFIGURED&&d){
+  if(isTGr()){
+   const a=LOCKS[myG]||[],K=lockKeys(d),nm=[['Day',dShort(d)],['Week',dShort(K[1].slice(1))+' – '+dShort(addDays(K[1].slice(1),6))],['Month',MN[+d.slice(5,7)-1]]];
+   o=`<div class="lkc"><div class="lkh">🔒 Attendance lock • Group ${myG}<span>${isLk(myG,d)?'This date is locked. The CR cannot change your group.':'This date is open. The CR can change your group.'}</span></div><div class="lkb">${K.map((k,i)=>`<button onclick="toggleLock('${k}')" class="${a.includes(k)?'on':''}">${a.includes(k)?'Locked':'Lock'} ${nm[i][0].toLowerCase()}<i>${nm[i][1]}</i></button>`).join('')}</div>${a.length?`<div class="lkl">Locked now: ${a.slice().sort().map(k=>`<button onclick="toggleLock('${k}')">${lockName(k)} ✕</button>`).join('')}</div>`:''}</div>`;
+  }else{
+   const g=[1,2].filter(x=>isLk(x,d));
+   if(g.length)o=`<div class="lkc lkw">🔒 ${g.map(x=>'Group '+x+' ('+esc(tgName(x))+')').join(' and ')}: attendance for this date is locked by the TG. You cannot change those students.</div>`;
+  }
+ }
+ if(o!==lockHtml){lockHtml=o;el.innerHTML=o}
+}
+async function toggleLock(k){
+ if(!isTGr()||!CONFIGURED)return;
+ const a=(LOCKS[myG]||[]).slice(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);
+ try{await setDoc(stuRef(),{locks:{[myG]:a}},{merge:true});LOCKS={...LOCKS,[myG]:a};saveUi();upd();toast(i>=0?'Unlocked: '+lockName(k):'Locked: '+lockName(k)+'. The CR cannot change it now.')}
+ catch(e){toast('Failed: '+(e.code||e.message))}
+}
+function tabs(){$('tabs').innerHTML=isTGr()?`<span class="px-3 py-1.5 text-xs font-bold text-indigo-800">Group ${myG} • Roll ${rng(myG)}</span>`:[['full',`Full (1-${S.length})`],['g1','Group 1'],['g2','Group 2']].map(([m,t])=>`<button onclick="setMode('${m}')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-xs font-bold ${m===mode?on:off}">${t}</button>`).join('')}
 function filters(){$('filters').innerHTML=['all','P','A','POD'].map(f=>`<button onclick="setFlt('${f}')" class="px-2 py-1 rounded ${f===flt?'bg-stone-800 text-white':'text-stone-600'}">${f==='all'?'All':f}</button>`).join('')}
-function setMode(m){mode=m;tabs();upd();toast('Switched to '+label())}
+function setMode(m){if(isTGr())return;mode=m;tabs();upd();toast('Switched to '+label())}
 function setFlt(f){flt=f;filters();render()}
-function setSt(n,s){if(!admin)return;const x=S.find(v=>v.sno===n);if(x){x.st=s;dirty=true;saveUi();upd()}}
-function markAll(s){if(!admin)return;const l=act();l.forEach(x=>x.st=s);dirty=true;saveUi();upd();toast(`Marked all ${l.length} as ${s}`)}
+function setSt(n,s){if(!admin)return;const x=S.find(v=>v.sno===n);if(x&&lkd(x))return toast(LKMSG);if(x){x.st=s;dirty=true;saveUi();upd()}}
+function markAll(s){if(!admin)return;const l=act().filter(x=>!lkd(x));l.forEach(x=>x.st=s);dirty=true;saveUi();upd();toast(`Marked all ${l.length} as ${s}`)}
 function upd(){renderHome();const a=act(),c=s=>a.filter(x=>x.st===s).length,show=admin||taken;
 tabs();$('clsName').textContent=className();
-$('cnt').textContent=S.length;$('sT').textContent=a.length;
+$('cnt').textContent=VS().length;$('sT').textContent=a.length;
 $('sP').textContent=show?c('P'):'–';$('sA').textContent=show?c('A'):'–';$('sD').textContent=show?c('POD'):'–';
 $('badge').textContent=label();$('mLab').textContent=className()+' • '+label();$('mSt').textContent=show?`P: ${c('P')} | A: ${c('A')} | POD: ${c('POD')}`:'Attendance pending';render()}
 function render(){const q=$('q').value.trim().toLowerCase();let l=act();
@@ -501,19 +557,19 @@ const right=admin?`<div class="flex gap-1 shrink-0">
 :`<span class="shrink-0 px-3 py-1 rounded-full text-xs font-bold ${!view?'bg-stone-100 text-stone-400':P?'bg-emerald-100 text-emerald-700':A?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${!view?'—':P?'Present':A?'Absent':'POD'}</span>`;
 return `<div class="row border-l-4 ${bd} flex items-center justify-between gap-2 px-3 py-2 ${bg}">
 <div class="flex items-center gap-2 min-w-0 flex-1"><span class="mono text-[11px] font-semibold text-stone-400 w-5 shrink-0 text-right">${s.sno}</span><span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold ${av}">${esc(s.name[0]||'?')}</span>
-<div class="leading-tight min-w-0 break-words"><div class="font-semibold text-[13px] sm:text-sm capitalize ${nc}">${esc(s.name.toLowerCase())}</div><div class="text-[10px] text-stone-400">${esc(s.en)}${ovOn&&s.st!==(tgRec[s.en]||'P')?' <b class="text-amber-600">✎ Different from TG</b>':''}</div></div></div>${right}</div>`}).join('')}
+<div class="leading-tight min-w-0 break-words"><div class="font-semibold text-[13px] sm:text-sm capitalize ${nc}">${esc(s.name.toLowerCase())}</div><div class="text-[10px] text-stone-400">${esc(s.en)}${ovOn&&s.st!==(tgRec[s.en]||'P')?' <b class="text-amber-600">✎ Different from TG</b>':''}${lkd(s)?' <b class="text-amber-600">🔒 Locked</b>':''}</div></div></div>${right}</div>`}).join('')}
 
 /* ---------- Auth ---------- */
 function openPin(){if(!CONFIGURED)return toast('Firebase has not loaded yet');$('emIn').value='';$('pwIn').value='';$('codeIn').value='';$('pinM').classList.remove('hidden');$('pinM').classList.add('flex');setTimeout(()=>$('emIn').focus(),50)}
 function closePin(){$('pinM').classList.add('hidden');$('pinM').classList.remove('flex')}
 async function doLogin(){
- const c=CODES[$('codeIn').value.trim().toUpperCase()];
- if(!c)return toast('Invalid class code');
- loginCls=c;try{localStorage.setItem('kaksha-mycls',c)}catch(e){}
+ const code=$('codeIn').value.trim().toUpperCase();
+ if(!CODES[code])return toast('Invalid class code');
+ loginCode=code;try{localStorage.setItem('kaksha-code',code);localStorage.removeItem('kaksha-mycls')}catch(e){}
  try{await signInWithEmailAndPassword(auth,$('emIn').value.trim(),$('pwIn').value);closePin()}
- catch(e){loginCls=null;try{localStorage.removeItem('kaksha-mycls')}catch(_){}toast('Login failed: wrong email or password')}
+ catch(e){loginCode=null;try{localStorage.removeItem('kaksha-code')}catch(_){}toast('Login failed: wrong email or password')}
 }
-async function doLogout(){if(dirty&&!confirm('You have unsaved changes. Log out anyway?'))return;loginCls=null;try{localStorage.removeItem('kaksha-mycls')}catch(e){}await signOut(auth)}
+async function doLogout(){if(dirty&&!confirm('You have unsaved changes. Log out anyway?'))return;loginCode=null;mode='full';try{localStorage.removeItem('kaksha-code');localStorage.removeItem('kaksha-mycls')}catch(e){}await signOut(auth)}
 
 /* ---------- Report image ---------- */
 function rr(c,x,y,w,h,r,f,s){c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=1;c.stroke()}}
@@ -564,11 +620,18 @@ let tt;function toast(m){$('toastMsg').textContent=m;const t=$('toast');t.classL
 
 /* ---------- Names copy ---------- */
 let nmSt='P',nmText='';
-function openNames(){$('nm').classList.remove('hidden');$('nm').classList.add('flex');pickNames(nmSt)}
+function openNames(){$('xlSub').textContent=act().length+' students • '+label()+' • '+$('dt').value+' • in roll order';$('nm').classList.remove('hidden');$('nm').classList.add('flex');pickNames(nmSt)}
 function closeNames(){$('nm').classList.add('hidden');$('nm').classList.remove('flex')}
 function pickNames(st){nmSt=st;document.querySelectorAll('.nb').forEach(b=>{b.classList.toggle('ring-2',b.dataset.k===st);b.classList.toggle('ring-indigo-500',b.dataset.k===st)});
 const list=act().filter(x=>x.st===st);nmText=list.map((x,i)=>(i+1)+'. '+x.name).join('\n');
 $('nmList').textContent=list.length?`(${list.length})\n`+nmText:'No students'}
+/* Whole day's attendance as plain cells: one student per row, in roll order, so it pastes straight into Excel / Google Sheets. */
+async function copyXl(kind){
+ if(tgHol)return toast('This date is a holiday. Nothing to copy.');
+ const a=[...act()].sort((x,y)=>x.sno-y.sno);if(!a.length)return toast('No students to copy');
+ await clip(a.map(s=>kind==='pa'?s.st:[s.sno,s.en,s.name,s.st].join('\t')).join('\n'));
+ toast('Copied '+a.length+' rows'+(taken?'':' (attendance for this date is not saved yet)')+'. Paste into Excel.');
+}
 async function copyNames(){if(!nmText){toast('No names to copy');return}await clip(nmText);toast('Names copied!')}
 
 /* ---------- Student management (current class) ---------- */
@@ -627,12 +690,14 @@ const nDoc=id=>isDef()?doc(db,'notices',id):doc(db,'classes',cls,'notices',id);
 function listenNotices(){
  if(unsubN){unsubN();unsubN=null}NOTICES=[];seenN=false;
  if(!CONFIGURED)return;
- unsubN=onSnapshot(nCol(),sn=>{const first=!seenN;seenN=true;if(!first&&!admin&&window.Notification&&Notification.permission==='granted')sn.docChanges().forEach(c=>{if(c.type==='added'){const n=c.doc.data();try{new Notification((n.title||'New notice'),{body:n.body||className()})}catch(e){}}});NOTICES=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);renderHome()},()=>{});
+ unsubN=onSnapshot(nCol(),sn=>{const first=!seenN;seenN=true;if(!first&&!admin&&window.Notification&&Notification.permission==='granted')sn.docChanges().forEach(c=>{if(c.type==='added'){const n=c.doc.data(),me=S.find(s=>s.en===myEn);if(n.g&&!(me&&me.g===n.g))return;try{new Notification((n.title||'New notice'),{body:n.body||className()})}catch(e){}}});NOTICES=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.t-a.t);renderHome()},()=>{});
 }
 let admTab='att';
 function setTab(t){admTab=t;applyView();if(t==='tg')loadTgAll();window.scrollTo({top:0})}
 function applyView(){
+ if(admin&&!isTGr()&&admTab==='tg')admTab='att';
  const A=admin,t=admTab,sh=(id,on)=>$(id).classList.toggle('hidden',!on);
+ document.querySelector('#admTabs button[data-t="tg"]').style.display=isTGr()?'':'none';
  sh('admTabs',A);$('admTabs').classList.toggle('flex',A);
  document.querySelectorAll('#admTabs button').forEach(b=>b.className='flex-1 min-w-0 py-2 px-0.5 rounded-lg text-[10.5px] font-bold '+(b.dataset.t===t?'bg-indigo-800 text-white shadow':'text-stone-600'));
  sh('crBox',A&&t==='not');sh('inbBox',A&&t==='inb');sh('tgBox',A&&t==='tg');sh('colBox',A&&t==='col');sh('stuBox',!A||t==='not');
@@ -678,16 +743,17 @@ function voteHtml(n){
   +`<p class="vn">${tot} vote${tot===1?'':'s'}${admin?'':!myEn?' • Enter your enrollment number to vote':mine===undefined?' • Tap an option to vote':' • Tap another option to change your vote'}</p></div>`;
 }
 function noticesHtml(){
+ const me=S.find(s=>s.en===myEn),NV=NOTICES.filter(n=>!n.g||(admin?(!isTGr()||n.g===myG):!!me&&n.g===me.g));
  const T={notice:['📌','Notice','nt-a'],pdf:['📄','PDF / Notes','nt-b'],vote:['🗳️','Class poll','nt-c']};
- const rows=NOTICES.length?NOTICES.map(n=>{const t=T[n.type]||T.notice;
-  return `<div class="nt"><div class="nh"><span class="tg ${t[2]}">${t[0]} ${t[1]}</span><span class="tm">${new Date(n.t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>${admin?`<button onclick="delNotice('${n.id}')" class="dl">🗑</button>`:''}</div><div class="tt">${esc(n.title)}</div>${n.body?`<p class="nbd">${esc(n.body)}</p>`:''}${n.type==='vote'&&n.opts?voteHtml(n):''}${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener" class="lk">${n.type==='pdf'?'📥 Open PDF':'Open link'} ↗</a>`:''}</div>`}).join(''):'<div class="em">No announcements yet.</div>';
- return `<div class="cd"><div class="ch"><span class="ib">📢</span><b>Announcements</b><span class="cnt">${NOTICES.length}</span></div>${rows}</div>`;
+ const rows=NV.length?NV.map(n=>{const t=T[n.type]||T.notice;
+  return `<div class="nt"><div class="nh"><span class="tg ${t[2]}">${t[0]} ${t[1]}</span><span class="tm">${new Date(n.t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>${admin?`<button onclick="delNotice('${n.id}')" class="dl">🗑</button>`:''}</div>${n.by?`<div class="by">From ${esc(n.by)}</div>`:''}<div class="tt">${esc(n.title)}</div>${n.body?`<p class="nbd">${esc(n.body)}</p>`:''}${n.type==='vote'&&n.opts?voteHtml(n):''}${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener" class="lk">${n.type==='pdf'?'📥 Open PDF':'Open link'} ↗</a>`:''}</div>`}).join(''):'<div class="em">No announcements yet.</div>';
+ return `<div class="cd"><div class="ch"><span class="ib">📢</span><b>Announcements</b><span class="cnt">${NV.length}</span></div>${rows}</div>`;
 }
 function loginHtml(){
  return `<div class="cd lg"><div class="flex items-center gap-3"><span class="ib">🎓</span><div><h2>Welcome to Kaksha</h2><p class="mut" style="margin:2px 0 0">Enter your enrollment number to see your attendance. Your class is detected automatically and saved on this phone.</p></div></div><div class="flex gap-2" style="margin-top:14px"><input id="enIn" placeholder="e.g. 0537AL251076" onkeydown="if(event.key==='Enter')stuLogin()" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm uppercase outline-none focus:border-indigo-600"><button onclick="stuLogin()" class="px-5 py-2.5 rounded-xl bg-indigo-800 text-white text-sm font-bold">Continue</button></div></div>`;
 }
 const ring=(p,c)=>{const r=28,L=2*Math.PI*r;return `<svg viewBox="0 0 72 72" width="72" height="72" style="flex:none"><circle cx="36" cy="36" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="36" cy="36" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L*p/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${p}%</text></svg>`};
-const pcT=p=>p>=75?'#059669':p>=60?'#b45309':p>=50?'#e11d48':'#7f1d1d',pcR=p=>p>=75?'#6ee7b7':p>=60?'#fde047':p>=50?'#fda4af':'#b91c1c',pcK=p=>p==null?'':p>=75?'g':p>=60?'y':p>=50?'r':'d';
+const pcT=p=>p>=75?'#059669':p>=60?'#b45309':p>=40?'#e11d48':'#7f1d1d',pcR=p=>p>=75?'#6ee7b7':p>=60?'#fde047':p>=40?'#fda4af':'#b91c1c',pcK=p=>p==null?'':p>=75?'g':p>=60?'y':p>=40?'r':'d';
 let stuMon='all';
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -742,7 +808,8 @@ function renderHome(){
 async function postNotice(){
  if(!admin||!CONFIGURED)return toast('Please log in as admin first');
  const title=$('nTitle').value.trim(),type=$('nType').value;if(!title)return toast('Enter a title');
- const n={type,title,body:$('nBody').value.trim(),link:/^https?:\/\//.test($('nLink').value.trim())?$('nLink').value.trim():'',t:Date.now()};
+ const n={type,title,body:$('nBody').value.trim(),link:/^https?:\/\//.test($('nLink').value.trim())?$('nLink').value.trim():'',t:Date.now(),by:isTGr()?myName+' (TG, Group '+myG+')':'CR, '+className()};
+ if(isTGr())n.g=myG;
  if(type==='vote'){n.opts=[...new Set($('nOpts').value.split('\n').map(x=>x.trim()).filter(Boolean))];if(n.opts.length<2)return toast('Add at least 2 poll options');n.votes={}}
  try{await setDoc(nDoc(String(n.t)),n);['nTitle','nBody','nLink','nOpts'].forEach(i=>$(i).value='');toast('Posted');pushSend(n)}catch(e){toast('Post failed: '+(e.code||e.message))}
 }
@@ -783,9 +850,9 @@ function renderCol(){
 }
 function renderColList(){
  const c=COLS.find(x=>x.id===curCol),L=$('colList'),M=$('colMeta');if(!c||!L||!M)return;
- const paid=c.paid||{},n=S.filter(s=>paid[s.en]).length,q=colQ.trim().toLowerCase(),a=c.amount||0;
- M.innerHTML=`<div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-emerald-700">Paid ${n}/${S.length}${a?` • ₹${n*a} collected • ₹${(S.length-n)*a} pending`:''}</span><span class="flex gap-1.5 shrink-0"><button onclick="xlsCol()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">⬇ Excel</button><button onclick="delCol()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">🗑</button></span></div>`;
- L.innerHTML=S.filter(s=>!q||s.name.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)).map(s=>`<div class="flex items-center justify-between gap-2 px-3 py-2"><div class="min-w-0"><div class="text-[13px] font-semibold capitalize truncate">${s.sno}. ${esc(s.name.toLowerCase())}</div><div class="text-[10px] text-stone-400">${esc(s.en)}</div></div><button onclick="togglePaid('${esc(s.en)}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${paid[s.en]?'bg-emerald-600 text-white':'bg-rose-50 text-rose-700 border border-rose-300'}">${paid[s.en]?'✔ Paid':'Unpaid'}</button></div>`).join('')||'<div class="p-4 text-center text-xs text-stone-400">No students found.</div>';
+ const paid=c.paid||{},n=VS().filter(s=>paid[s.en]).length,q=colQ.trim().toLowerCase(),a=c.amount||0;
+ M.innerHTML=`<div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-emerald-700">Paid ${n}/${VS().length}${a?` • ₹${n*a} collected • ₹${(VS().length-n)*a} pending`:''}</span><span class="flex gap-1.5 shrink-0"><button onclick="xlsCol()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">⬇ Excel</button>${isTGr()?'':`<button onclick="delCol()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">🗑</button>`}</span></div>`;
+ L.innerHTML=VS().filter(s=>!q||s.name.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)).map(s=>`<div class="flex items-center justify-between gap-2 px-3 py-2"><div class="min-w-0"><div class="text-[13px] font-semibold capitalize truncate">${s.sno}. ${esc(s.name.toLowerCase())}</div><div class="text-[10px] text-stone-400">${esc(s.en)}</div></div><button onclick="togglePaid('${esc(s.en)}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${paid[s.en]?'bg-emerald-600 text-white':'bg-rose-50 text-rose-700 border border-rose-300'}">${paid[s.en]?'✔ Paid':'Unpaid'}</button></div>`).join('')||'<div class="p-4 text-center text-xs text-stone-400">No students found.</div>';
 }
 function pickCol(id){curCol=id;renderCol()}
 function colSearch(v){colQ=v;renderColList()}
@@ -807,9 +874,9 @@ function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{cons
 async function xlsCol(){
  const c=COLS.find(x=>x.id===curCol);if(!c)return;
  try{
-  await loadX();const paid=c.paid||{},a=c.amount||0,n=S.filter(s=>paid[s.en]).length;
-  const rows=[['Sr','Name','Enrollment','Group','Status','Amount']].concat(S.map(s=>[s.sno,s.name,s.en,s.g,paid[s.en]?'Paid':'Unpaid',paid[s.en]?a:0]));
-  rows.push([],['','','','Paid',n,n*a],['','','','Unpaid',S.length-n,(S.length-n)*a]);
+  await loadX();const paid=c.paid||{},a=c.amount||0,n=VS().filter(s=>paid[s.en]).length;
+  const rows=[['Sr','Name','Enrollment','Group','Status','Amount']].concat(VS().map(s=>[s.sno,s.name,s.en,s.g,paid[s.en]?'Paid':'Unpaid',paid[s.en]?a:0]));
+  rows.push([],['','','','Paid',n,n*a],['','','','Unpaid',VS().length-n,(VS().length-n)*a]);
   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:30},{wch:18},{wch:7},{wch:10},{wch:10}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Collection');
   XLSX.writeFile(wb,(className()+'_'+c.title).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.xlsx');toast('Excel downloaded');
@@ -913,7 +980,7 @@ async function reqPresent(date,lec){
  catch(e){REQS=REQS.filter(x=>x.id!==id);renderHome();toast(e.code==='permission-denied'?'Requests are blocked by the database rules. The admin must publish the updated rules once.':'Could not send: '+(e.code||e.message))}
 }
 function renderInbox(){
- const live=REQS.filter(reqLive).sort((a,b)=>a.t-b.t),old=REQS.filter(r=>!reqLive(r)).sort((a,b)=>b.t-a.t).slice(0,10);
+ const RQ=REQS.filter(r=>!isTGr()||(S.find(s=>s.en===r.en)||{}).g===myG),live=RQ.filter(reqLive).sort((a,b)=>a.t-b.t),old=RQ.filter(r=>!reqLive(r)).sort((a,b)=>b.t-a.t).slice(0,10);
  const b=$('inbCnt');if(b){b.textContent=live.length||'';b.style.display=live.length?'inline-block':'none'}
  const el=$('inbBox');if(!el||!admin)return;
  const meta=r=>`${esc(r.en)} • ${esc(LN(r.lec))} • ${esc(r.date)}`;
@@ -926,6 +993,7 @@ function renderInbox(){
 async function decideReq(id,ok){
  const r=REQS.find(x=>x.id===id);
  if(!admin||!CONFIGURED||!r||!reqLive(r)){toast('This request is no longer open');return renderInbox()}
+ const rs=S.find(s=>s.en===r.en);if(ok&&rs&&crLk(rs.g,r.date))return toast('This date is locked by the TG. Only the TG can approve it.');
  try{
   if(ok){
    const en=r.en;
@@ -968,6 +1036,8 @@ function tgTake(d,dt){const x=d.exists()?d.data():null;tgHol=isHol(x,dt);[tgRec,
 async function toggleHol(){
  if(!admin||!CONFIGURED)return toast('Please log in as admin first');
  const dt=$('dt').value;if(!dt)return toast('Choose a date');
+ if(isTGr())return;
+ if([1,2].some(g=>crLk(g,dt)))return toast(LKMSG);
  if(dirty&&!confirm('You have unsaved changes. Discard them?'))return;
  const on=!tgHol;
  if(!confirm(on?'Mark '+dt+' as a holiday for '+className()+'? It will not be counted in anyone\'s attendance.':'Remove the holiday on '+dt+'?'))return;
@@ -988,7 +1058,7 @@ async function tgSetOne(date,en,val){
 /* Student page: tap a day -> choose P or A -> Save. Changes stay pending (orange outline) until Save is pressed. */
 let stuBusy=false,stuSel=null,stuPend={};
 const stuAct=(s,d)=>{const x=tgDoc(d);return x?((x.rec||{})[s.en]||'P'):'P'};
-function stuTap(d){stuSel=stuSel===d?null:d;drawStu()}
+function stuTap(d){const s0=S.find(x=>x.sno===tgStu);if(s0&&crLk(s0.g,d))return toast(LKMSG);stuSel=stuSel===d?null:d;drawStu()}
 function stuPick(v){
  const s=S.find(x=>x.sno===tgStu);if(!s||!stuSel)return;
  if(v===stuAct(s,stuSel))delete stuPend[stuSel];else stuPend[stuSel]=v;drawStu();
@@ -1026,7 +1096,7 @@ async function loadTgAll(){
  catch(e){toast('Could not load TG data: '+(e.code||e.message))}
  renderTgBox();if(tgStu)drawStu();
 }
-function tgRows(){return S.filter(s=>!tgGrp||s.g===tgGrp).map(s=>({s,c:tgCalc(TGALL||[],s.en,s.g,tgMon)}))}
+function tgRows(){return VS().filter(s=>!tgGrp||s.g===tgGrp).map(s=>({s,c:tgCalc(TGALL||[],s.en,s.g,tgMon)}))}
 function renderTgBox(){
  const el=$('tgBox');if(!el)return;
  if(!TGALL){el.innerHTML='<div class="em">Loading TG attendance…</div>';return}
@@ -1036,7 +1106,7 @@ function renderTgBox(){
  el.innerHTML=`<div class="flex items-center gap-2"><span class="ib">📊</span><div class="min-w-0 flex-1"><div class="text-sm font-bold text-indigo-900">TG attendance • ${esc(className())}</div><div class="mut">${TGALL.filter(x=>!x.hol).length} TG days recorded${TGALL.some(x=>x.hol)?' • '+TGALL.filter(x=>x.hol).length+' holiday(s)':''}</div></div><button onclick="loadTgAll()" class="tgb">↻</button></div>
  <div class="tgs"><div><b>${avg==null?'–':avg+'%'}</b>Average</div><div><b style="color:${mid?'#b45309':'#1e1b4b'}">${mid}</b>60 – 74%</div><div><b style="color:${low?'#e11d48':'#1e1b4b'}">${low}</b>Below 60%</div></div>
  <div class="dcs" style="padding:0">${ch(tgMon==='all',"tgSetMon('all')",'All months')}${months.map(m=>ch(tgMon===m,`tgSetMon('${m}')`,MN[+m.slice(5)-1])).join('')}</div>
- <div class="dcs" style="padding:0">${ch(!tgGrp,'tgSetGrp(0)','All groups')}${ch(tgGrp===1,'tgSetGrp(1)','Group 1')}${ch(tgGrp===2,'tgSetGrp(2)','Group 2')}${ch(tgSort==='low','tgToggleSort()','Lowest first')}</div>
+ <div class="dcs" style="padding:0">${isTGr()?'':ch(!tgGrp,'tgSetGrp(0)','All groups')+ch(tgGrp===1,'tgSetGrp(1)','Group 1')+ch(tgGrp===2,'tgSetGrp(2)','Group 2')}${ch(tgSort==='low','tgToggleSort()','Lowest first')}</div>
  <div class="flex gap-2"><input value="${esc(tgQ)}" oninput="tgSearch(this.value)" placeholder="Search student" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-stone-300 text-sm outline-none"><button onclick="xlsTg()" class="tgb">⬇ Excel</button></div>
  <div id="tgList"></div><p class="mut">Tap a student to see their day-by-day attendance.${isDef()?' Group 2 (Sep–Nov) follows the sheets unless you change a date yourself.':''} Percent = (Present + POD) ÷ TG days. A student is counted only for TG days that were marked for their group.</p>`;
  renderTgList();
@@ -1102,6 +1172,7 @@ setInterval(()=>loadMyStats(true),300000);
 
 /* ================= SVG icons (Lucide style) – emoji are swapped for icons automatically ================= */
 const IC={
+lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
 hand:'<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
 'graduation-cap':'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
@@ -1138,7 +1209,7 @@ refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="
 bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
 save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
-const EMO={'📨':'inbox','🙋':'hand','🎓':'graduation-cap','⚠':'alert','📋':'clipboard','💰':'wallet','📢':'megaphone','📌':'pin','📄':'file','🗳':'vote','🔍':'search','✕':'x','🗑':'trash','📚':'book','✅':'ok','❌':'no','🟡':'clock','⭐':'star','👥':'users','🖼':'image','✎':'pencil','📝':'list','💬':'msg','✏':'pencil','⚙':'shield','↺':'undo','🙈':'eyeoff','🍽':'utensils','🗓':'calendar','✓':'check','✔':'check','📥':'download','↗':'arrow','⬇':'download','📊':'chart','↻':'refresh','🔔':'bell','💾':'save'};
+const EMO={'🔒':'lock','📨':'inbox','🙋':'hand','🎓':'graduation-cap','⚠':'alert','📋':'clipboard','💰':'wallet','📢':'megaphone','📌':'pin','📄':'file','🗳':'vote','🔍':'search','✕':'x','🗑':'trash','📚':'book','✅':'ok','❌':'no','🟡':'clock','⭐':'star','👥':'users','🖼':'image','✎':'pencil','📝':'list','💬':'msg','✏':'pencil','⚙':'shield','↺':'undo','🙈':'eyeoff','🍽':'utensils','🗓':'calendar','✓':'check','✔':'check','📥':'download','↗':'arrow','⬇':'download','📊':'chart','↻':'refresh','🔔':'bell','💾':'save'};
 const EMRE=new RegExp('('+Object.keys(EMO).join('|')+')\ufe0f?','g'),EMT=new RegExp('('+Object.keys(EMO).join('|')+')');
 function iconify(root){
  if(!root||!root.nodeType)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),hit=[];
@@ -1147,7 +1218,7 @@ function iconify(root){
   while((m=EMRE.exec(s))){f.append(s.slice(last,m.index));const b=document.createElement('span');b.innerHTML=ic(EMO[m[1]]);f.append(b.firstChild);last=m.index+m[0].length}
   f.append(s.slice(last));t.replaceWith(f)})}
 
-Object.assign(window,{stuTap,stuPick,stuSave,toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
+Object.assign(window,{copyXl,toggleLock,stuTap,stuPick,stuSave,toggleHol,openStu,closeStu,tgSetMon,tgSetGrp,tgToggleSort,tgSearch,xlsTg,importTG,loadTgAll,setStuMon,reqPresent,decideReq,setTab,pickCol,colSearch,addCol,togglePaid,delCol,xlsCol,loadMyStats,enableAlerts,stuLogin,stuSwitch,setDay,postNotice,delNotice,vote,toggleEveryone,setMode,setFlt,setSt,markAll,saveAtt,openPin,closePin,doLogin,doLogout,openModal,closeModal,dlImg,shareImg,copyText,openNames,closeNames,pickNames,copyNames,openAdmin,closeAdmin,editStu,newStu,cancelForm,saveStu,delStu,switchClass,openSub,closeSub,saveSubs,subAdd,subDel,subInput,resetTG});
 if(myEn&&!S.some(s=>s.en===myEn)&&!hashCls()){const c=CLASSES.find(c=>seedFor(c.id).some(s=>s.en===myEn));if(c)switchClass(c.id)}
 fillClassSel();tabs();filters();chrome();loadRec();initFirebase();
 iconify(document.body);
